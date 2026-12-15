@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sala IA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14202B">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--ink:#14202B;--paper:#EEF1F4;--card:#fff;--line:#CBD3DB;--teal:#0B6E69;--amber:#FFF1CC;--amberline:#C98A00;--red:#9B2C2C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--ink);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.25rem;margin:0;letter-spacing:.01em}
+#chip{font-size:.8rem;padding:3px 10px;border-radius:99px;background:#2B3B4A}
+#chip.ok{background:var(--teal)}
+main{padding:14px 16px 28px;max-width:640px;margin:0 auto}
+h2{font-size:1rem;margin:18px 0 8px}
+#banner{padding:10px 12px;border-radius:8px;margin-bottom:10px;background:#DCEFEE;border:1px solid var(--teal)}
+#banner.warn{background:var(--amber);border-color:var(--amberline)}
+#banner.err{background:#F8DCDC;border-color:var(--red)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;color:inherit;display:block}
+.item.on{border:2px solid var(--teal);padding:9px 11px}
+.pv{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:block;font-size:.8rem;color:#5A6978;margin-top:4px}
+#empty{color:#5A6978}
+textarea{width:100%;min-height:210px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;background:var(--card);color:inherit;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button.b{font:inherit;padding:11px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink)}
+button.b.main{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600;flex:1 1 100%}
+button.b.del.arm{background:var(--red);border-color:var(--red);color:#fff}
+button.t{font:inherit;background:none;border:0;color:var(--teal);text-decoration:underline;padding:6px 0}
+</style>
+</head>
+<body>
+<header><h1>Sala IA</h1><span id="chip">Comprobando</span></header>
+<main>
+  <div id="banner" hidden></div>
+
+  <section id="detail" hidden>
+    <h2>Mensaje que se enviará (puedes editarlo)</h2>
+    <textarea id="msg"></textarea>
+    <span class="meta" id="info"></span>
+    <div class="row">
+      <button class="b main" id="send">Enviar a ChatGPT</button>
+      <button class="b" id="share">Compartir…</button>
+      <button class="b" id="copy">Copiar</button>
+      <button class="b" id="restore">Restaurar original</button>
+      <button class="b del" id="del">Eliminar</button>
+    </div>
+  </section>
+
+  <h2>Bandeja</h2>
+  <ul id="list"></ul>
+  <p id="empty">Vacía. En ChatGPT toca Compartir en una respuesta y elige Sala IA.</p>
+  <button class="t" id="test">Añadir mensaje de prueba</button>
+</main>
+
+<script src="db.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let items = [], cur = null, armTimer = null;
+
+const fmt = t => new Date(t).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+function banner(t, kind) { const b = $('banner'); b.textContent = t || ''; b.className = kind || ''; b.hidden = !t; }
+
+function renderList() {
+  const ul = $('list'); ul.textContent = '';
+  $('empty').hidden = items.length > 0;
+  items.forEach(it => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.className = 'item' + (cur && cur.id === it.id ? ' on' : '');
+    const p = document.createElement('span'); p.className = 'pv'; p.textContent = it.text;
+    const m = document.createElement('span'); m.className = 'meta';
+    m.textContent = fmt(it.created) + (it.count > 1 ? ', recibido ' + it.count + ' veces' : '');
+    b.append(p, m); b.onclick = () => select(it); li.append(b); ul.append(li);
+  });
+}
+function select(it) {
+  cur = it; $('msg').value = it.text; $('detail').hidden = false;
+  $('info').textContent = 'Recibido ' + fmt(it.created) + '. El original queda guardado aunque edites.';
+  resetDel(); renderList(); $('detail').scrollIntoView({ behavior: 'smooth' });
+}
+async function refresh(id) {
+  items = await listMessages();
+  if (cur && !items.find(i => i.id === cur.id)) { cur = null; $('detail').hidden = true; }
+  renderList();
+  const it = id && items.find(i => i.id === id); if (it) select(it);
+}
+function resetDel() { clearTimeout(armTimer); const d = $('del'); d.classList.remove('arm'); d.textContent = 'Eliminar'; }
+
+function chatgptIntent(t) {
+  return 'intent:#Intent;action=android.intent.action.SEND;type=text/plain;package=com.openai.chatgpt;S.android.intent.extra.TEXT=' + encodeURIComponent(t) + ';end';
+}
+$('send').onclick = () => {
+  const t = $('msg').value; if (!t.trim()) return banner('El mensaje está vacío.', 'warn');
+  const u = chatgptIntent(t);
+  if (u.length > 7000) return banner('El texto es demasiado largo para este método. Usa Compartir… y elige ChatGPT.', 'warn');
+  banner('Abriendo ChatGPT. Si no se abre, usa Compartir….');
+  location.href = u;
+};
+$('share').onclick = async () => {
+  const t = $('msg').value; if (!t.trim()) return;
+  if (!navigator.share) return banner('Este navegador no tiene Compartir. Usa Copiar.', 'warn');
+  try { await navigator.share({ text: t }); } catch (e) { if (e.name !== 'AbortError') banner('No se pudo compartir: ' + e.message, 'err'); }
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('msg').value); banner('Copiado.'); } catch (e) { banner('No se pudo copiar. Mantén pulsado el texto para copiarlo.', 'warn'); }
+};
+$('restore').onclick = () => { if (cur) { $('msg').value = cur.text; banner('Texto original restaurado.'); } };
+$('del').onclick = async () => {
+  const d = $('del');
+  if (!d.classList.contains('arm')) { d.classList.add('arm'); d.textContent = 'Toca otra vez para eliminar'; armTimer = setTimeout(resetDel, 3000); return; }
+  await deleteMessage(cur.id); resetDel(); banner('Mensaje eliminado.'); refresh();
+};
+$('test').onclick = async () => {
+  const r = await saveShared({ text: 'Mensaje de prueba de Sala IA. Si ves esto en ChatGPT, el puente funciona.' });
+  banner(r.duplicate ? 'Ya estaba en la bandeja; no se duplicó.' : 'Mensaje de prueba añadido.', r.duplicate ? 'warn' : '');
+  refresh(r.id);
+};
+
+(async () => {
+  if ('serviceWorker' in navigator) {
+    try { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; } catch (e) {}
+  }
+  const ok = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
+  $('chip').textContent = ok ? 'Listo para recibir' : 'Recarga una vez'; $('chip').className = ok ? 'ok' : '';
+  const q = new URLSearchParams(location.search);
+  const id = q.get('new') || q.get('dup');
+  if (q.has('new')) banner('Mensaje recibido.');
+  if (q.has('dup')) banner('Ya estaba en la bandeja; no se duplicó.', 'warn');
+  if (q.has('error')) banner('No se pudo recibir el mensaje (¿estaba vacío?).', 'err');
+  if (q.toString()) history.replaceState(null, '', location.pathname);
+  refresh(id);
+})();
+</script>
+</body>
+</html>
