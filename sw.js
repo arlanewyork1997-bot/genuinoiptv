@@ -1,12 +1,6 @@
-/* Isla de las Estrellas — service worker: permite instalar el juego
-   y jugar el modo solo sin conexión después de la primera visita. */
-const CACHE = "isla-estrellas-v2.0.0";
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./icon.svg"
-];
+/* Negocio y Fortuna 1.0.0 — service worker: instalable y jugable sin conexión. */
+const CACHE = "negocio-fortuna-v1.0.0";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -25,7 +19,7 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return; // PeerJS y demás: siempre red
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then(cached => {
       const network = fetch(event.request).then(response => {

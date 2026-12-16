@@ -1,80 +1,68 @@
-# 🏝️ Isla de las Estrellas ⭐
+# Negocio y Fortuna — Versión 1.0.0
 
-**Versión 2.0.0** · Creado por Rafael · Desarrollado con Miki
+*Creado por Rafael · Desarrollado con Miki*
 
-Juego web de tablero, familiar y por turnos, pensado para jugar desde el celular.
-Se puede instalar desde el navegador (PWA) y no necesita servidor propio:
-todo es estático y el multiplayer funciona de navegador a navegador.
+Juego web familiar, instalable desde el navegador (PWA) y jugable sin
+conexión. **Fondo negro** en toda la interfaz, para ahorrar batería.
+Monedas del juego, **sin valor real**: no se gana ni se pierde dinero de verdad.
 
-## Cómo se juega
+## El bucle
 
-- **Objetivo:** ser la primera persona en conseguir **4 estrellas ⭐**.
-  Si se completan 30 rondas, gana quien tenga más estrellas (en empate, más monedas).
-- En tu turno tiras el dado 🎲 y avanzas por las 28 casillas de la isla.
-  Si sacas un **6**, tiras otra vez.
-- Ganas monedas 🪙 en casillas de monedas, tesoros 💎 y al pasar por la salida (+6).
-- En la **tienda** ⭐ compras una estrella por 12 monedas o un fragmento ✨ por 6
-  (3 fragmentos forman una estrella). También hay fragmentos sueltos en el tablero.
-- En el **mercado** 🛒 compras escudos 🛡️ (te protegen de trampas) y amuletos 🍀
-  (+1 moneda extra en casillas de monedas).
-- Las **cartas de evento** 🃏 te hacen elegir entre arriesgar o ir a lo seguro.
-- Hay atajos 🚀⛵, olas 🌊 que te regresan y trampas 🕳️🌋 que te quitan monedas.
-- Al terminar hay clasificación y botón de **revancha**.
+Tu negocio produce monedas aunque no juegues. Tú decides: ¿las reinviertes
+para que produzca más… o te las juegas en la fortuna? Esa decisión, repetida
+cada día, es el juego.
 
-## Modos de juego
+1. **Entra con código de referido** (el de Rafael es `RAFAEL`) y empieza con
+   **1.000 monedas**; sin código, con **500**. Tu propio código da 200
+   monedas por cada jugador que entre gracias a ti.
+2. **Toca la moneda grande** para ganar al instante: combos por tocar
+   seguido, críticos x5 y energía que se recarga sola.
+3. **Tu negocio produce en segundo plano** y se ve crecer: letrero con tu
+   nombre, clientes, etapas y niveles. Recoge la caja y compra mejoras
+   (paneles solares, empleados, expansión, automatización).
+4. **Fortuna:** tragaperras animada, ruleta 0–12 y lotería de 3 números con
+   premio acumulado.
+5. **Duelos:** Don Fortuna a la ruleta con chat de pique, duelo de bingo y
+   torneo relámpago contra la familia, con Don Fortuna en la final.
+6. **Gente:** envía monedas a otros jugadores, pide préstamos con interés y
+   plazo, devuelve a tiempo y cuida tu reputación. Sin banco: los préstamos
+   son entre jugadores.
+7. **Caja fuerte** con cantidad a escribir o botones rápidos
+   (100/500/1.000/5.000/todo), **misiones diarias**, **racha de días**,
+   **logros**, **eventos sorpresa** (cliente VIP, día de suerte, inspección,
+   ladrones) y **estadísticas** de tu partida.
 
-- **Solo contra bots:** 1 persona + 1 a 3 bots con IA sencilla. Funciona sin
-  conexión después de la primera visita (service worker).
-- **Multiplayer (2 a 4):** una persona crea la sala y comparte el **código de
-  6 caracteres** o el **enlace** (`?sala=CODIGO`). Los demás se unen desde su
-  celular. El anfitrión puede añadir bots para completar la mesa. Incluye
-  **chat en tiempo real** con mensajes rápidos. Si alguien se desconecta, un
-  bot toma su lugar para que la partida continúe.
+## Novedades de la versión 1.0.0
 
-## Cómo funciona el multiplayer
+- 🎯 Misiones diarias con premios, racha de días y logros.
+- 🏪 El negocio se ve crecer: letrero, clientes y etapas visuales.
+- 🎱 Duelo de bingo y 🏆 torneo relámpago.
+- 🌟 Eventos sorpresa sin frustrar.
+- 🔐 Caja fuerte con cantidad a elegir (adiós guardar de 100 en 100).
+- 🎲 Intro suavizada, sin animaciones mareantes.
+- 📜 Tutorial, ✨ historial de novedades y ⚙️ ajustes de sonido, vibración
+  y animaciones reducidas.
+- 📱 PWA completa: manifest, service worker con caché versionada, icono e
+  instalación desde el navegador; jugable sin conexión.
 
-Usa [PeerJS](https://peerjs.com/) (WebRTC) con su broker cloud gratuito solo
-para la señalización inicial; después los navegadores se conectan directamente
-entre sí (P2P). El anfitrión es la autoridad del estado del juego y lo
-sincroniza a todos los invitados. Por eso el multiplayer necesita internet y
-que el anfitrión mantenga la sala abierta; si el anfitrión se desconecta, la
-partida se interrumpe para los invitados.
+### Historial anterior
 
-## Publicar en GitHub Pages
+- **Prototipo 0.2:** tocar genera monedas con combos y energía, fondo negro,
+  envíos y préstamos entre jugadores, caja fuerte, negocio más lento y Don
+  Fortuna con más pique. (Feedback de Rafael: el duelo fue lo mejor.)
+- **Prototipo 0.1:** negocio idle, código de referido 1.000/500,
+  tragaperras, ruleta, lotería y primer duelo contra Don Fortuna.
 
-Copia estos archivos a la **raíz del repositorio** (reemplazando el contenido
-anterior) y haz commit/push:
+## Qué es simulado en esta versión
 
-- `index.html` — el juego completo (HTML + CSS + JS en un solo archivo)
-- `manifest.webmanifest` — datos de la app instalable
-- `sw.js` — service worker (instalación y modo solo sin conexión)
-- `icon.svg` — icono de la app
+Los otros jugadores, referidos, préstamos y envíos son **simulados en el
+dispositivo** (localStorage), la lotería sortea acelerada cada 2 minutos y
+los duelos son contra bots. La versión con servidor conectará cuentas,
+referidos verificados, saldos compartidos, lotería diaria sincronizada a
+hora fija, duelos contra familiares de verdad y anti-trampas. Las partidas
+guardadas de la 0.2 se migran sin perder progreso.
 
-Con GitHub Pages activado en la rama principal, el juego queda en
-`https://<usuario>.github.io/<repo>/`. No requiere claves ni configuración.
+## Publicación
 
-## Novedades
-
-### Versión 2.0.0
-- 🎬 Presentación cinematográfica al entrar (pantalla negra, dados cargando,
-  título animado, descripción e invitación a jugar; se puede saltar tocando y
-  es breve si entras con enlace de sala `?sala=CODIGO`).
-- 🎲 Dado 3D que gira con suspenso y ficha que camina casilla a casilla
-  (también en atajos, olas y el mapa del tesoro), sincronizado para todos
-  los jugadores de la sala. Casilla destino que brilla, efectos de monedas
-  y estrellas, confeti al ganar y bots que «piensan» un instante.
-- 🏝️ Tablero más grande y cercano, con texturas, olas animadas y zoom suave
-  mientras la ficha se mueve.
-- 🔊 Sonidos con WebAudio (dado, pasos, monedas, estrella, victoria) y botón
-  de silencio. Se respeta `prefers-reduced-motion`.
-- 📜 Tutorial «Cómo jugar» y modal de «Novedades» con el historial.
-- 🏆 Salón de la fama y contador de partidas/jugadores guardados en
-  `localStorage` de cada dispositivo (el ranking público global requiere un
-  backend; el código deja `StatsStore` listo para conectarlo).
-- 💾 El nombre se recuerda entre visitas; sin nombre entras como «Jugador».
-- Caché del service worker actualizada (`isla-estrellas-v2.0.0`) para que los
-  jugadores reciban la actualización.
-
-### Versión 1.0.0
-- 🏝️ Lanzamiento: tablero de 28 casillas, salas multiplayer con código y
-  chat, modo solo contra bots e instalación como app (PWA).
+Archivos listos para la raíz del repositorio (GitHub Pages):
+`index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg` y este `README.md`.

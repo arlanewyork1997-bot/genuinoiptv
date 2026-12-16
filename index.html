@@ -3,1368 +3,1080 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3b5e">
-<meta name="description" content="Isla de las Estrellas: juego de tablero familiar por turnos, en solitario contra bots o en salas multiplayer desde el celular.">
-<title>Isla de las Estrellas</title>
+<title>Negocio y Fortuna</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<meta name="theme-color" content="#000000">
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
-  body{
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    background:linear-gradient(180deg,#082f4d 0%,#0b5e7a 45%,#0e8a7b 100%);
-    color:#123;min-height:100dvh;
-  }
-  .wrap{max-width:760px;margin:0 auto;padding:12px 12px 90px}
-  h1{color:#fff;text-align:center;margin:14px 0 2px;font-size:2rem;text-shadow:0 2px 10px rgba(0,0,0,.35)}
-  .subtitle{color:#d8f3ff;text-align:center;margin:0 0 16px;font-size:.98rem}
-  .card{background:rgba(255,255,255,.96);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-  .card h2{margin:0 0 10px;font-size:1.15rem;color:#0b3b5e}
-  label{display:block;font-weight:600;margin:10px 0 4px;color:#0b3b5e}
-  input[type=text],select{
-    width:100%;padding:13px 14px;font-size:1.05rem;border:2px solid #bcd9ea;border-radius:12px;background:#fff;color:#123;
-  }
-  input[type=text]:focus,select:focus{outline:none;border-color:#0e8a7b}
-  .code-input{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-weight:700}
-  button{
-    font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;
-    background:#e8f2f8;color:#0b3b5e;min-height:52px;font-size:1.02rem;
-  }
-  button{transition:transform .15s,box-shadow .15s,filter .15s}button:hover{filter:brightness(1.06)}button:active{transform:scale(.96)}
-  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-  .btn-primary{background:linear-gradient(180deg,#ffb340,#ff8a00);color:#fff;width:100%;box-shadow:0 4px 14px rgba(255,138,0,.45)}
-  .btn-teal{background:linear-gradient(180deg,#14b8a6,#0e8a7b);color:#fff;width:100%}
-  .btn-blue{background:linear-gradient(180deg,#2f9be8,#1473c4);color:#fff;width:100%}
-  .btn-small{padding:9px 12px;min-height:42px;font-size:.95rem}
-  .row{display:flex;gap:10px}
-  .row>*{flex:1}
-  .hint{color:#4a6b7d;font-size:.92rem;margin:8px 0 0}
-  .error{color:#b3261e;font-weight:600;min-height:1.2em;margin:8px 0 0}
-  details summary{cursor:pointer;font-weight:700;color:#0b3b5e;padding:6px 0}
-  details ul{margin:6px 0;padding-left:20px;line-height:1.45}
-  .hidden{display:none!important}
-
-  /* Sala de espera */
-  .room-code{font-size:2.4rem;font-weight:800;letter-spacing:.3em;text-align:center;color:#0b3b5e;margin:6px 0}
-  .player-list{list-style:none;margin:0;padding:0}
-  .player-list li{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid #e3eef5;font-size:1.05rem}
-  .player-list li:last-child{border-bottom:0}
-  .dot{width:22px;height:22px;border-radius:50%;flex:0 0 auto;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-  .tag{margin-left:auto;font-size:.8rem;background:#e8f2f8;color:#0b3b5e;border-radius:999px;padding:3px 10px;font-weight:700}
-
-  /* Partida */
-  .topbar{display:flex;align-items:center;gap:8px;color:#fff;margin:4px 0 8px}
-  .topbar .title{font-weight:800;font-size:1.1rem;flex:1;text-shadow:0 1px 6px rgba(0,0,0,.4)}
-  .topbar button{background:rgba(255,255,255,.18);color:#fff;min-height:40px;padding:8px 12px}
-  .players-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
-  .pchip{background:rgba(255,255,255,.95);border-radius:14px;padding:8px 10px;border:3px solid transparent;font-size:.9rem}
-  .pchip.turn{border-color:#ffb340;box-shadow:0 0 0 2px rgba(255,179,64,.5),0 6px 16px rgba(0,0,0,.25)}
-  .pchip .pname{font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pchip .stats{color:#33566b;margin-top:2px;line-height:1.35}
-  .pchip.off{opacity:.55}
-
-  .board-wrap{overflow:hidden;border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.4)}
-  .board{
-    position:relative;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(7,1fr);
-    gap:4px;background:
-      radial-gradient(circle at 50% 46%,rgba(255,226,154,.55),transparent 42%),
-      repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.10) 0 6px,transparent 6px 22px),
-      linear-gradient(160deg,#0a4d6e,#0d7a6d 70%,#12a594);
-    border-radius:22px;padding:8px;aspect-ratio:9/7.6;
-    transition:transform .6s ease;will-change:transform;
-  }
-  .board.zoom{transform:scale(1.07)}
-  .tile{
-    background:linear-gradient(160deg,#fff8df,#f7e3ac);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-size:clamp(19px,5.6vw,32px);line-height:1;position:relative;min-height:0;padding:2px 0;
-    border:2px solid rgba(214,178,94,.75);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -4px 7px rgba(176,132,45,.28),0 2px 4px rgba(0,0,0,.22);
-    transition:box-shadow .25s,transform .25s,filter .25s;
-  }
-  .tile.dest{box-shadow:0 0 0 3px #ffd93b,0 0 22px 6px rgba(255,217,59,.85);filter:brightness(1.18);transform:scale(1.08);z-index:3}
-  .tile.here{box-shadow:0 0 0 3px rgba(255,179,64,.9),inset 0 2px 0 #fff}
-  .tile .ticon{filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-  .tile .tnum{position:absolute;top:1px;left:3px;font-size:8px;color:#8aa5b5;font-weight:700}
-  .tile.shop{background:#fff1c9}.tile.trap{background:#ffd9d4}.tile.event{background:#e6dcff}
-  .tile.shortcut{background:#d2f4e3}.tile.market{background:#ffe4c7}.tile.treasure{background:#fff7b8}
-  .tile.start{background:#c9ecff}.tile.fragment{background:#ffe9f6}.tile.back{background:#d8ecff}
-  .tokens{position:absolute;bottom:1px;left:0;right:0;display:flex;justify-content:center;gap:1px;flex-wrap:wrap}
-  .token.hop{animation:hop .28s ease}.token{
-    width:19px;height:19px;font-size:10px;transition:transform .2s;border-radius:50%;border:2px solid #fff;color:#fff;font-size:8px;font-weight:800;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.5);
-  }
-  .center{
-    grid-column:2/9;grid-row:2/7;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;color:#fff;padding:6px;gap:4px;
-  }
-  .center .island{font-size:clamp(30px,9vw,52px);line-height:1}
-  .turn-banner{font-weight:800;font-size:clamp(.95rem,3.6vw,1.15rem);text-shadow:0 1px 6px rgba(0,0,0,.5)}
-  .goal{font-size:.85rem;color:#d8f3ff}
-  .dice{
-    width:58px;height:58px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;
-    font-size:2.2rem;font-weight:800;color:#0b3b5e;box-shadow:0 6px 16px rgba(0,0,0,.35);margin:4px 0;
-  }
-  .dice.rolling{animation:shake .45s ease-in-out}
-  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.08)}75%{transform:rotate(14deg) scale(1.08)}}
-  #btn-roll{width:auto;min-width:190px;font-size:1.15rem}
-  .legend{display:flex;flex-wrap:wrap;gap:6px 12px;color:#eaf7ff;font-size:.85rem;margin:10px 2px 0}
-
-  .log{background:rgba(4,38,58,.55);color:#eaf7ff;border-radius:14px;padding:10px 14px;margin-top:10px;max-height:150px;overflow-y:auto;font-size:.93rem;line-height:1.5}
-  .log div{border-bottom:1px solid rgba(255,255,255,.12);padding:2px 0}
-  .log div:last-child{border-bottom:0}
-
-  /* Chat */
-  .chat-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;pointer-events:none}
-  .chat-box{width:min(640px,100%);pointer-events:auto;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.3);overflow:hidden}
-  .chat-head{width:100%;display:flex;align-items:center;gap:8px;background:#0b3b5e;color:#fff;border-radius:0;min-height:48px;text-align:left}
-  .chat-head .badge{background:#ff8a00;color:#fff;border-radius:999px;padding:1px 9px;font-size:.8rem}
-  .chat-body{display:none;flex-direction:column;max-height:46dvh}
-  .chat-box.open .chat-body{display:flex}
-  .chat-msgs{overflow-y:auto;padding:10px 12px;flex:1;font-size:.95rem;line-height:1.45}
-  .chat-msgs .who{font-weight:800}
-  .chat-msgs .sys{color:#7a93a5;font-style:italic}
-  .quick{display:flex;gap:6px;padding:6px 10px;flex-wrap:wrap}
-  .quick button{min-height:38px;padding:6px 10px;font-size:.95rem;border-radius:999px}
-  .chat-form{display:flex;gap:8px;padding:8px 10px 12px}
-  .chat-form input{flex:1}
-  .chat-form button{flex:0 0 auto}
-
-  /* Modales */
-  .overlay{position:fixed;inset:0;background:rgba(3,25,40,.62);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
-  .modal{background:#fff;border-radius:20px;padding:20px;max-width:440px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.45);max-height:88dvh;overflow-y:auto}
-  .modal h2{margin:0 0 8px;color:#0b3b5e}
-  .modal p{line-height:1.5}
-  .option-btn{display:block;width:100%;text-align:left;margin:9px 0;background:#eef6fb;border:2px solid #bcd9ea}
-  .option-btn small{display:block;font-weight:400;color:#4a6b7d;margin-top:2px}
-  .winner-emoji{font-size:3.4rem;text-align:center}
-  .toast{
-    position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;background:#123c57;color:#fff;
-    padding:11px 18px;border-radius:999px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:92vw;text-align:center;
-  }
-
-  @keyframes hop{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-9px) scale(1.25)}100%{transform:translateY(0) scale(1.1)}}
-  @keyframes floatUp{0%{opacity:0;transform:translateY(6px) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1.25)}}
-  @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 2px rgba(255,179,64,.5)}50%{box-shadow:0 0 0 6px rgba(255,217,59,.85)}}
-  @keyframes wavesMove{0%{background-position:0 0}100%{background-position:120px 0}}
-  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
-  @keyframes fadeSlide{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  @keyframes confettiFall{to{transform:translateY(105dvh) rotate(720deg);opacity:.9}}
-  .screen-in{animation:fadeSlide .45s ease}
-  .pchip{position:relative;transition:transform .25s,box-shadow .25s}
-  .pchip.turn{animation:pulseGlow 1.4s ease-in-out infinite}
-  .pchip.thinking{transform:scale(1.03)}
-  .pchip.thinking .pname::after{content:" 💭";animation:bob 1s ease-in-out infinite;display:inline-block}
-  .float-fx{position:absolute;right:8px;top:-4px;font-weight:800;pointer-events:none;animation:floatUp 1.15s ease forwards;z-index:5;text-shadow:0 1px 3px #fff}
-  .center{position:relative}
-  .center::before{content:"";position:absolute;inset:auto 4% 2% 4%;height:26px;border-radius:50%;
-    background:repeating-radial-gradient(ellipse at center,rgba(255,255,255,.35) 0 4px,transparent 4px 16px);
-    animation:wavesMove 3.2s linear infinite;pointer-events:none}
-  .center .island{animation:bob 3s ease-in-out infinite}
-  /* Dado 3D */
-  .dice-scene{width:64px;height:64px;perspective:420px;margin:6px 0}
-  .dice-cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.15,.85,.25,1.12)}
-  .dice-face{position:absolute;inset:0;background:linear-gradient(145deg,#fff,#e9f2f8);border:2px solid #c8dcea;border-radius:14px;
-    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;box-shadow:inset 0 0 12px rgba(11,59,94,.15)}
-  .dice-face i{width:11px;height:11px;border-radius:50%;background:#123c57;place-self:center;opacity:0}
-  .dice-face i.on{opacity:1}
-  .face-1{transform:rotateY(0deg) translateZ(32px)} .face-6{transform:rotateY(180deg) translateZ(32px)}
-  .face-3{transform:rotateY(90deg) translateZ(32px)} .face-4{transform:rotateY(-90deg) translateZ(32px)}
-  .face-2{transform:rotateX(90deg) translateZ(32px)} .face-5{transform:rotateX(-90deg) translateZ(32px)}
-  .confetti{position:fixed;top:-4dvh;z-index:80;pointer-events:none;animation:confettiFall linear forwards}
-  /* Intro cinematográfica */
-  #intro{position:fixed;inset:0;z-index:100;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden;cursor:pointer}
-  #intro::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(18,135,168,.5),transparent 55%),radial-gradient(circle at 20% 15%,rgba(255,217,59,.25),transparent 30%),radial-gradient(circle at 85% 20%,rgba(255,217,59,.2),transparent 28%)}
-  #intro>*{position:relative}
-  .intro-dice{font-size:4.6rem;display:flex;gap:14px}
-  .intro-dice span{display:inline-block;animation:introDice .7s ease-in-out infinite alternate}
-  .intro-dice span:last-child{animation-delay:.22s}
-  @keyframes introDice{from{transform:translateY(0) rotate(-14deg)}to{transform:translateY(-26px) rotate(16deg)}}
-  .intro-load{width:min(280px,75vw);height:10px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden;margin:22px 0}
-  .intro-load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb340,#ffd93b);border-radius:999px;transition:width 1.15s ease}
-  #intro.stage-load .intro-load i{width:100%}
-  #intro-title{font-size:clamp(2.3rem,10vw,4rem);font-weight:900;line-height:1.05;margin:0;opacity:0;transform:scale(.55);text-shadow:0 4px 26px rgba(0,0,0,.7);transition:all .8s cubic-bezier(.2,.9,.25,1.2)}
-  #intro.stage-title #intro-title,#intro.stage-desc #intro-title,#intro.stage-play #intro-title{opacity:1;transform:scale(1.12)}
-  #intro.stage-desc #intro-title,#intro.stage-play #intro-title{transform:translateY(-9dvh) scale(.92)}
-  #intro-desc{max-width:520px;font-size:1.12rem;line-height:1.55;color:#d8f3ff;opacity:0;transform:translateY(18px);transition:all .6s ease}
-  #intro.stage-desc #intro-desc,#intro.stage-play #intro-desc{opacity:1;transform:none}
-  #intro-play{opacity:0;transform:translateY(18px) scale(.92);pointer-events:none;transition:all .55s cubic-bezier(.2,.9,.25,1.25);font-size:1.3rem;padding:17px 38px;border-radius:999px;margin-top:14px}
-  #intro.stage-play #intro-play{opacity:1;transform:none;pointer-events:auto;animation:pulseGlow 1.5s ease-in-out infinite}
-  .intro-skip{position:absolute;bottom:22px;color:rgba(255,255,255,.65);font-size:.9rem}
-  .credits{text-align:center;color:#eaf7ff;margin:18px 0 4px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.4)}
-  .version-line{text-align:center;color:#bfe6f5;margin:2px 0 10px;font-size:.92rem}
-  .fame-list{list-style:none;margin:0;padding:0;line-height:1.65}
-  .home-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .tut-grid{display:grid;gap:10px}.tut-item{display:flex;gap:12px;align-items:flex-start;background:#eef6fb;border-radius:14px;padding:11px}
-  .tut-item .ic{font-size:1.7rem;line-height:1}
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--green:#19c37d;--green2:#12a365;--gold:#f5b921;--gold2:#ffd94d;--cream:#171207;--ink:#f7f1dc;--red:#e0393e;--card:#111111;--mut:#bdb49b;color-scheme:dark}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#000;color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-weight:700}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{font-family:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid #333;background:#1a1a1a;color:var(--ink);width:100%}
+#app{max-width:560px;margin:0 auto;padding:12px 12px 92px}
+/* Intro */
+#intro{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#14532d,#04150c 75%);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;transition:opacity .6s}
+#intro.hide{opacity:0;pointer-events:none}
+#intro .dice{font-size:64px;animation:floaty 3.6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+#intro h1{font-size:42px;margin:14px 0 4px;background:linear-gradient(90deg,var(--gold2),#fff2b0,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .8s ease both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+#intro p{opacity:.9;max-width:340px}
+#intro button{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#5a3b00;font-size:20px;padding:16px 38px;border-radius:999px;box-shadow:0 8px 24px rgba(245,185,33,.5);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+/* Header */
+header.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.94);border-bottom:1px solid #2a2100;backdrop-filter:blur(6px);border-radius:0 0 18px 18px;padding:10px 12px;box-shadow:0 4px 16px rgba(20,83,45,.15)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:900;font-size:19px;color:var(--green)}
+.logo small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.coins{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#5a3b00;border-radius:999px;padding:8px 16px;font-weight:900;font-size:18px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15);white-space:nowrap}
+.coins.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.15)}}
+.iconbtn{background:#1d1d1d;color:var(--green);width:40px;height:40px;border-radius:12px;font-size:18px}
+.card{background:var(--card);border:1px solid #262626;border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+.card h2{margin:0 0 8px;font-size:20px}
+.mut{color:var(--mut);font-size:14px}
+.bigbtn{background:linear-gradient(180deg,var(--green2),var(--green));color:#fff;font-size:18px;padding:15px;width:100%;box-shadow:0 6px 0 #095c3a}
+.bigbtn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#5a3b00;box-shadow:0 6px 0 #c78f0a}
+.bigbtn.red{background:linear-gradient(180deg,#f0564f,var(--red));box-shadow:0 6px 0 #a01f24}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.bizscene{font-size:74px;text-align:center;padding:8px 0 0;animation:sway 6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+.vault{text-align:center}
+.vault .amount{font-size:36px;font-weight:900;color:var(--green)}
+.progress{height:12px;background:#262626;border-radius:99px;overflow:hidden;margin:8px 0}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--green2),var(--gold));border-radius:99px;transition:width .5s}
+.upgrade{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #262626}
+.upgrade:last-child{border-bottom:none}
+.upgrade .ic{font-size:36px;width:52px;height:52px;background:#241b00;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.upgrade .info{flex:1}.upgrade .info b{display:block}
+.upgrade button{background:var(--green);color:#fff;padding:10px 12px;min-width:104px}
+.lvl{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.5px}
+/* Tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#050505;border-top:1px solid #262626;box-shadow:0 -4px 18px rgba(20,83,45,.18);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;background:none;color:var(--mut);font-size:11px;padding:6px 2px;border-radius:12px}
+nav.tabs button .ic{display:block;font-size:22px}
+nav.tabs button.on{background:#1c2a12;color:var(--gold2)}
+section.tab{display:none}section.tab.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+/* Slots */
+.reels{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.reel{width:84px;height:96px;background:linear-gradient(180deg,#2b2100,#171207);border:4px solid var(--gold);border-radius:18px;font-size:52px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -10px 18px rgba(245,185,33,.35)}
+.reel.spin{animation:shake .28s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:translateY(-2px)}50%{transform:translateY(2px)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{background:#1d1d1d;color:var(--gold2);border:1px solid #333;padding:10px 14px;border-radius:999px}
+.chips button.on{background:var(--gold);color:#5a3b00}
+.paytable{font-size:14px;background:#171207;border:1px solid #2a2100;border-radius:14px;padding:10px 14px}
+.result{text-align:center;font-size:20px;font-weight:900;min-height:30px;margin:10px 0}
+.result.win{color:var(--green)}.result.lose{color:var(--red)}
+/* Roulette */
+.wheelwrap{display:flex;justify-content:center;margin:12px 0;position:relative}
+#wheel{width:230px;height:230px;border-radius:50%;border:10px solid #8a5a2b;position:relative;transition:transform 4.2s cubic-bezier(.12,.8,.16,1);box-shadow:0 12px 28px rgba(0,0,0,.25)}
+#wheel .num{position:absolute;left:50%;top:50%;font-weight:900;color:#fff;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-size:26px;z-index:2}
+.betgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.betgrid button{padding:14px;color:#fff;font-size:16px}
+.betgrid .bred{background:var(--red)}.betgrid .bblack{background:#263238}.betgrid .bnum{background:#7b4bb7;grid-column:1/-1}
+.betgrid button.on{outline:4px solid var(--gold)}
+/* Lottery */
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.nums button{background:#1d1d1d;color:var(--gold2);border:1px solid #333;padding:13px 0;border-radius:50%;font-size:16px}
+.nums button.on{background:var(--gold);color:#5a3b00}
+.jackpot{text-align:center;font-size:34px;font-weight:900;color:var(--gold);text-shadow:0 2px 0 #c78f0a}
+.ball{display:inline-flex;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,var(--gold2) 55%,var(--gold));align-items:center;justify-content:center;font-weight:900;font-size:20px;margin:4px;animation:pop .5s both}
+/* Duel + chat */
+.duelbar{display:flex;justify-content:space-between;align-items:center;text-align:center}
+.duelbar .side{flex:1}.duelbar .face{font-size:46px}.duelbar .bal{font-weight:900;font-size:20px}
+#chat{background:#0a0a0a;border:1px solid #262626;border-radius:16px;padding:10px;height:180px;overflow-y:auto;margin:10px 0}
+.msg{margin:6px 0;padding:8px 12px;border-radius:14px;max-width:85%;font-size:14px}
+.msg.bot{background:#1f1f1f}.msg.me{background:#14351f;margin-left:auto}.msg.sys{background:#2a2100;text-align:center;margin:6px auto;font-size:12px}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{background:#1d1d1d;color:var(--gold2);border:1px solid #333;padding:8px 10px;font-size:13px;border-radius:999px}
+/* Referral */
+.codebox{display:flex;gap:8px}.codebox input{text-align:center;font-weight:900;letter-spacing:2px;font-size:20px;color:var(--green)}
+.refitem{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #262626;font-size:14px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--gold);color:#231600;padding:12px 20px;border-radius:999px;font-weight:700;opacity:0;transition:.35s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.coinfly{position:fixed;font-size:26px;z-index:55;pointer-events:none;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translateY(-130px);opacity:0}}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:18px 8px}
+.startbonus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.startbonus div{border-radius:16px;padding:14px;text-align:center;background:#1a1a1a}
+.startbonus .with{background:#241b00;border:2px solid var(--gold)}
+.startbonus b{font-size:26px;display:block}
+.hidden{display:none!important}
+/* Toque principal */
+.tapwrap{text-align:center;position:relative}
+#tapBtn{width:210px;height:210px;border-radius:50%;font-size:104px;background:radial-gradient(circle at 35% 28%,#fff2b0,var(--gold2) 42%,var(--gold) 68%,#a86e00);box-shadow:0 14px 0 #7a4d00,0 24px 44px rgba(245,185,33,.35);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .07s}
+#tapBtn:active{transform:scale(.93)}
+#tapBtn.tired{filter:grayscale(.55) brightness(.75)}
+.combo{font-size:24px;font-weight:900;color:var(--gold2);min-height:34px}
+.energybar{height:16px;background:#262626;border-radius:99px;overflow:hidden;margin:8px 0}
+.energybar>div{height:100%;background:linear-gradient(90deg,#19c37d,var(--gold2));transition:width .25s}
+.floatplus{position:fixed;z-index:56;pointer-events:none;font-weight:900;color:var(--gold2);font-size:26px;text-shadow:0 2px 8px #000;animation:floatup .95s ease-out forwards}
+@keyframes floatup{to{transform:translateY(-120px) scale(1.25);opacity:0}}
+.contact{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #262626}
+.contact .avatar{font-size:36px;width:52px;height:52px;background:#1d1d1d;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.contact .info{flex:1}
+.hist{font-size:14px;padding:8px 0;border-bottom:1px solid #262626}
+.debt{background:#241b00;border:1px solid var(--gold);border-radius:14px;padding:12px;margin:10px 0}
+.scene-wrap{background:linear-gradient(180deg,#071a10,#000);border:1px solid #1e3a28;border-radius:18px;padding:10px 6px 14px;margin-bottom:10px}
+.sign{display:inline-block;background:linear-gradient(180deg,#3a2a00,#241b00);border:2px solid var(--gold);color:var(--gold2);font-weight:900;border-radius:12px;padding:6px 16px;font-size:17px;box-shadow:0 0 18px rgba(245,185,33,.35)}
+.customers{font-size:26px;letter-spacing:6px;min-height:34px}
+.mission{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #262626}
+.mission:last-child{border-bottom:none}
+.mission .info{flex:1}
+.mission button{background:var(--gold);color:#5a3b00;padding:10px 14px}
+.ach{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ach div{background:#161616;border:1px solid #2a2a2a;border-radius:14px;padding:12px;text-align:center}
+.ach div.got{border-color:var(--gold);background:#241b00}
+.ach .ic{font-size:34px}
+.ach button{background:var(--gold);color:#5a3b00;padding:8px 12px;margin-top:6px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:#111;border:1px solid #333;border-radius:22px;max-width:520px;width:100%;max-height:86vh;overflow-y:auto;padding:20px}
+.modal h2{margin-top:0}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #262626}
+.toggle-row button{background:#1d1d1d;color:var(--gold2);border:1px solid #333;padding:10px 16px;border-radius:999px;min-width:92px}
+.bingo-grid{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:10px 0}
+.bingo-grid div{width:64px;height:64px;border-radius:16px;background:#1a1a1a;border:2px solid #333;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+.bingo-grid div.hit{background:var(--gold);color:#5a3b00;border-color:var(--gold2)}
+.bingo-grid div.free{background:#14351f;color:var(--green)}
+.event-banner{background:linear-gradient(180deg,#2a2100,#171207);border:2px solid var(--gold);border-radius:18px;padding:14px;margin:14px 0;text-align:center}
+body.reduced *{animation-duration:.01s!important;transition-duration:.15s!important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.15s!important}}
 </style>
 </head>
 <body>
-<!-- ===== Intro cinematográfica ===== -->
-<div id="intro" class="stage-load" role="button" aria-label="Presentación de Isla de las Estrellas. Toca para saltar.">
-  <div class="intro-dice" id="intro-dice"><span>🎲</span><span>🎲</span></div>
-  <div class="intro-load" id="intro-load"><i></i></div>
-  <h1 id="intro-title">🏝️ Isla de<br>las Estrellas ⭐</h1>
-  <p id="intro-desc">El tablero familiar donde cada tirada puede darte una estrella… o dejarte empapado por una ola. Juega solo contra bots o crea una sala y reta a tu familia desde el celular.</p>
-  <button class="btn-primary" id="intro-play" style="width:auto">🎲 ¡A jugar!</button>
-  <div class="intro-skip">Toca la pantalla para saltar la presentación</div>
-</div>
-<div class="wrap">
-
-  <!-- ===== Pantalla inicial ===== -->
-  <section id="screen-home">
-    <h1>🏝️ Isla de las Estrellas ⭐</h1>
-    <p class="subtitle">El juego de tablero familiar para jugar desde el celular, en solitario o con tu familia y amigos.</p>
-
-    <div class="card">
-      <label for="input-name">Tu nombre</label>
-      <input type="text" id="input-name" maxlength="16" placeholder="Ej.: Rafael" autocomplete="name">
-
-      <h2 style="margin-top:18px">👨‍👩‍👧‍👦 Jugar con otros (2 a 4)</h2>
-      <button class="btn-primary" id="btn-create">Crear una sala</button>
-      <p class="hint">Creas la sala y compartes el código o el enlace con los demás.</p>
-
-      <label for="input-code">¿Te pasaron un código?</label>
-      <input type="text" id="input-code" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off">
-      <div style="height:10px"></div>
-      <button class="btn-blue" id="btn-join">Unirme a la sala</button>
-      <p class="error" id="home-error"></p>
-    </div>
-
-    <div class="card">
-      <h2>🤖 Jugar solo contra bots</h2>
-      <label for="select-bots">¿Cuántos bots?</label>
-      <select id="select-bots">
-        <option value="1">1 bot</option>
-        <option value="2" selected>2 bots</option>
-        <option value="3">3 bots</option>
-      </select>
-      <div style="height:10px"></div>
-      <button class="btn-teal" id="btn-solo">Jugar solo</button>
-    </div>
-
-    <div class="card">
-      <h2>🏆 Salón de la fama</h2>
-      <p class="hint" id="stats-counter" style="margin-top:0"></p>
-      <ul class="fame-list" id="fame-list"></ul>
-      <p class="hint">Récords guardados en este dispositivo. El ranking público global llegará en una próxima versión.</p>
-    </div>
-
-    <div class="home-actions">
-      <button id="btn-tutorial">📜 Cómo jugar</button>
-      <button id="btn-news">✨ Novedades</button>
-      <button id="btn-sound">🔊 Sonido: sí</button>
-      <button id="btn-intro-again">🎬 Ver presentación</button>
-    </div>
-    <p class="credits">Creado por Rafael · Desarrollado con Miki</p>
-    <p class="version-line">Isla de las Estrellas · Versión 2.0.0</p>
-
-    <div class="card">
-      <details>
-        <summary>📜 Cómo se juega</summary>
-        <ul>
-          <li>🎯 <b>Objetivo:</b> ser la primera persona en conseguir <b>4 estrellas ⭐</b>. Si se completan 30 rondas, gana quien tenga más estrellas (y en empate, más monedas).</li>
-          <li>🎲 En tu turno tiras el dado y avanzas por la isla. Si sacas un <b>6</b>, tiras otra vez.</li>
-          <li>🪙 Gana monedas en casillas de monedas, tesoros y al pasar por la salida (+6).</li>
-          <li>⭐ En la <b>tienda</b> compras una estrella por 12 monedas o un fragmento por 6. Con 3 fragmentos ✨ formas una estrella.</li>
-          <li>🛒 En el <b>mercado</b> compras escudos 🛡️ (te protegen de trampas) y amuletos 🍀 (ganas +1 moneda extra por amuleto en las casillas de monedas).</li>
-          <li>🃏 Las <b>cartas de evento</b> te ponen a elegir: a veces arriesgar sale bien… y a veces no.</li>
-          <li>🚀 Hay atajos que te adelantan, 🌊 olas que te regresan y 🕳️ trampas que te quitan monedas.</li>
-          <li>💬 Usa el chat para hablar con los demás jugadores durante la partida.</li>
-        </ul>
-      </details>
-      <p class="hint">📱 Consejo: desde el menú de tu navegador puedes <b>instalar</b> el juego en tu pantalla de inicio, como una app. El modo solo funciona sin internet después de la primera visita.</p>
-    </div>
-  </section>
-
-  <!-- ===== Sala de espera ===== -->
-  <section id="screen-lobby" class="hidden">
-    <h1>🏝️ Sala de juego</h1>
-    <div class="card">
-      <p style="text-align:center;margin:0;color:#4a6b7d;font-weight:600">Comparte este código con tu familia:</p>
-      <div class="room-code" id="lobby-code">------</div>
-      <div class="row">
-        <button id="btn-copy-code" class="btn-small">📋 Copiar código</button>
-        <button id="btn-copy-link" class="btn-small">🔗 Copiar enlace</button>
-      </div>
-      <h2 style="margin-top:16px">Jugadores (<span id="lobby-count">1</span>/4)</h2>
-      <ul class="player-list" id="lobby-players"></ul>
-      <p class="hint" id="lobby-hint"></p>
-      <div class="row" id="lobby-host-tools" style="margin-top:10px">
-        <button id="btn-add-bot" class="btn-small">🤖 Añadir un bot</button>
-        <button id="btn-remove-bot" class="btn-small">Quitar un bot</button>
-      </div>
-      <div style="height:12px"></div>
-      <button class="btn-primary" id="btn-start">🎲 ¡Empezar la partida!</button>
-      <div style="height:10px"></div>
-      <button id="btn-leave-lobby" style="width:100%">Salir de la sala</button>
-    </div>
-  </section>
-
-  <!-- ===== Partida ===== -->
-  <section id="screen-game" class="hidden">
-    <div class="topbar">
-      <span class="title">🏝️ Isla de las Estrellas</span>
-      <span id="game-code" style="font-weight:700"></span>
-      <button id="btn-sound-game" aria-label="Activar o silenciar sonido">🔊</button>
-      <button id="btn-leave-game">Salir</button>
-    </div>
-    <div class="players-bar" id="players-bar"></div>
-    <div class="board-wrap"><div class="board" id="board"></div></div>
-    <div class="legend">
-      <span>🏁 Salida</span><span>🪙 Monedas</span><span>⭐ Tienda</span><span>🛒 Mercado</span>
-      <span>🃏 Evento</span><span>✨ Fragmento</span><span>🚀 Atajo</span><span>🌊 Ola</span><span>🕳️ Trampa</span><span>💎 Tesoro</span>
-    </div>
-    <div class="log" id="log"></div>
-  </section>
+<div id="intro">
+  <div class="dice">🎲🪙</div>
+  <h1>Negocio y Fortuna</h1>
+  <p>Tu negocio produce monedas aunque no juegues. Tú decides: ¿las reinviertes… o te las juegas? 😏</p>
+  <button id="introBtn">¡A jugar!</button>
+  <p style="font-size:12px;opacity:.75">Versión 1.0.0 · Monedas del juego, sin valor real</p>
 </div>
 
-<!-- ===== Chat ===== -->
-<div class="chat-bar hidden" id="chat-bar">
-  <div class="chat-box" id="chat-box">
-    <button class="chat-head" id="chat-head">💬 Chat de la partida <span class="badge hidden" id="chat-badge">0</span><span style="margin-left:auto" id="chat-arrow">▲</span></button>
-    <div class="chat-body">
-      <div class="chat-msgs" id="chat-msgs"></div>
-      <div class="quick" id="chat-quick"></div>
-      <form class="chat-form" id="chat-form">
-        <input type="text" id="chat-input" maxlength="200" placeholder="Escribe un mensaje…" autocomplete="off">
-        <button type="submit" class="btn-teal" style="width:auto">Enviar</button>
-      </form>
+<div id="app">
+  <header class="top">
+    <div class="toprow">
+      <div class="logo">🏪 Negocio y Fortuna<small id="playerLine">Versión 1.0.0</small></div>
+      <div class="coins" id="coinBox">🪙 <span id="coins">0</span></div>
+      <button class="iconbtn" id="soundBtn" title="Sonido">🔊</button>
+    </div>
+  </header>
+
+  <!-- Inicio / registro -->
+  <div id="startScreen">
+    <div class="card">
+      <h2>👋 Abre tu negocio</h2>
+      <p class="mut">Tu negocio ganará monedas con el tiempo, incluso cuando no estés jugando. Con ellas podrás mejorarlo… o tentar a la fortuna en la tragaperras, la ruleta, la lotería y duelos contra otros.</p>
+      <label class="mut">Tu nombre</label>
+      <input id="nameInput" placeholder="Ej.: Rafael" maxlength="20">
+      <div style="height:10px"></div>
+      <label class="mut">Código de referido (si te invitaron)</label>
+      <input id="refInput" placeholder="Ej.: RAFAEL" maxlength="16" style="text-transform:uppercase">
+      <div class="startbonus">
+        <div class="with">Con código<b>🪙 1.000</b>para empezar</div>
+        <div>Sin código<b>🪙 500</b>para empezar</div>
+      </div>
+      <button class="bigbtn gold" id="startBtn">Abrir mi negocio 🚀</button>
+      <p class="mut" style="text-align:center">Monedas del juego, sin valor real. No se gana ni se pierde dinero de verdad.</p>
     </div>
   </div>
+
+  <div id="game" class="hidden">
+    <!-- NEGOCIO -->
+    <section class="tab on" id="tab-biz">
+      <div class="event-banner hidden" id="eventBanner"></div>
+      <div class="card">
+        <h2>🎯 Misiones de hoy <span class="mut" id="streakTxt"></span></h2>
+        <div id="missions"></div>
+      </div>
+      <div class="card tapwrap">
+        <h2>👆 ¡Toca y gana monedas!</h2>
+        <div class="combo" id="comboTxt"></div>
+        <button id="tapBtn" aria-label="Tocar para ganar monedas">🪙</button>
+        <div style="font-size:20px;font-weight:900;margin-top:14px">+<span id="tapValue">2</span> monedas por toque</div>
+        <div class="mut">Energía <b id="energyTxt">100/100</b> · se recarga sola con el tiempo</div>
+        <div class="energybar"><div id="energyBar" style="width:100%"></div></div>
+        <div id="tapUpgrades"></div>
+      </div>
+      <div class="card vault">
+        <div class="scene-wrap">
+          <div><span class="sign" id="bizSign">🏪 Mi negocio</span></div>
+          <div class="bizscene" id="bizScene">🏪</div>
+          <div class="customers" id="bizCustomers"></div>
+          <div class="mut" id="bizStage">Un puestito con sueños grandes</div>
+        </div>
+        <h2 id="bizTitle">Mi negocio · Nivel 1</h2>
+        <div class="mut">🏭 Producción automática (segundo plano): <b id="prodRate">0</b> monedas/segundo · <span id="nextGoal"></span></div>
+        <div class="amount">🪙 <span id="vault">0</span></div>
+        <div class="mut">en la caja (máx. <span id="vaultCap">0</span>)</div>
+        <div class="progress"><div id="vaultBar" style="width:0%"></div></div>
+        <button class="bigbtn gold" id="collectBtn">Recoger monedas 🧺</button>
+      </div>
+      <div class="card">
+        <h2>🔨 Mejorar el negocio</h2>
+        <div id="upgrades"></div>
+      </div>
+      <div class="card">
+        <h2>🔐 Caja fuerte</h2>
+        <p class="mut">Guarda monedas a salvo de la tentación. Lo guardado no se apuesta por accidente y quedará protegido cuando lleguen los robos.</p>
+        <div class="amount" style="text-align:center;font-size:34px;font-weight:900;color:var(--gold2)">🔐 <span id="safeAmt">0</span></div>
+        <label class="mut">Cantidad a guardar o sacar</label>
+        <input id="safeAmtInput" type="number" min="1" step="1" value="100" inputmode="numeric">
+        <div class="chips" id="safeChips"></div>
+        <div class="row">
+          <button class="bigbtn" id="safeIn">Guardar 🔐</button>
+          <button class="bigbtn gold" id="safeOut">Sacar 🪙</button>
+        </div>
+      </div>
+      <div class="card hidden" id="rescueCard">
+        <h2>🤲 Ayuda de la familia</h2>
+        <p class="mut">Te quedaste casi sin monedas. Primero pide un préstamo a otro jugador en la pestaña <b>Gente</b>: aquí los préstamos son entre jugadores, no del banco. Si nadie te presta, la familia te regala <b>100 monedas</b> de emergencia para no quedarte bloqueado.</p>
+        <button class="bigbtn" id="rescueBtn">Recibir ayuda de 100 🪙</button>
+      </div>
+    </section>
+
+    <!-- FORTUNA -->
+    <section class="tab" id="tab-fortune">
+      <div class="card">
+        <h2>🎰 Tragaperras</h2>
+        <div class="reels"><div class="reel" id="reel0">🍋</div><div class="reel" id="reel1">⭐</div><div class="reel" id="reel2">💎</div></div>
+        <div class="result" id="slotResult"></div>
+        <div class="mut">Apuesta:</div>
+        <div class="chips" id="slotChips"></div>
+        <button class="bigbtn red" id="spinBtn">¡Girar! 🎰</button>
+        <div style="height:10px"></div>
+        <div class="paytable"><b>Premios (× apuesta):</b><br>💎💎💎 ×60 · ⭐⭐⭐ ×30 · 🔔🔔🔔 ×18 · 🍇🍇🍇 ×12 · 🍋🍋🍋 ×8 · 🍒🍒🍒 ×6 · dos iguales ×1 (recuperas)</div>
+      </div>
+      <div class="card">
+        <h2>🎡 Ruleta</h2>
+        <div class="wheelwrap"><div class="pointer">▼</div><div id="wheel"></div></div>
+        <div class="result" id="rouletteResult"></div>
+        <div class="mut">Apuesta:</div>
+        <div class="chips" id="rouletteChips"></div>
+        <div class="betgrid">
+          <button class="bred" data-bet="red">🔴 Rojo ×2</button>
+          <button class="bblack" data-bet="black">⚫ Negro ×2</button>
+          <button class="bnum" data-bet="number">🎯 A un número ×10</button>
+        </div>
+        <div id="numPick" class="hidden"><label class="mut">Tu número (0–12)</label><input id="rouletteNum" type="number" min="0" max="12" value="7"></div>
+        <div style="height:10px"></div>
+        <button class="bigbtn red" id="rouletteBtn">¡Girar la ruleta! 🎡</button>
+        <p class="mut">El 0 es verde: si apuestas a color y sale 0, pierdes. Así la casa también respira. 😉</p>
+      </div>
+    </section>
+
+    <!-- LOTERÍA -->
+    <section class="tab" id="tab-lottery">
+      <div class="card" style="text-align:center">
+        <h2>🎟️ Lotería de la Fortuna</h2>
+        <div class="mut">Premio acumulado</div>
+        <div class="jackpot">🪙 <span id="jackpot">0</span></div>
+        <div class="mut">Sorteo en <b id="lottoTimer">--</b><br><small>Sorteo acelerado cada 2 minutos en esta versión; con servidor será cada día a la misma hora, como un evento.</small></div>
+        <div id="drawBalls" style="min-height:60px;margin-top:8px"></div>
+        <div class="result" id="lottoResult"></div>
+      </div>
+      <div class="card">
+        <h2>Elige tus 3 números (1–20)</h2>
+        <div class="nums" id="lottoNums"></div>
+        <button class="bigbtn gold" id="ticketBtn">Comprar boleto · 50 🪙</button>
+        <p class="mut" id="myTickets">Sin boletos para este sorteo.</p>
+        <div class="paytable"><b>Premios:</b> 3 aciertos = ¡el premio acumulado! · 2 aciertos = 300 🪙 · 1 acierto = 60 🪙</div>
+      </div>
+    </section>
+
+    <!-- DUELO -->
+    <section class="tab" id="tab-duel">
+      <div class="card">
+        <h2>⚔️ Sala de duelo</h2>
+        <p class="mut">En el juego real invitarás a un familiar a tu sala. En esta versión te enfrentas a <b>Don Fortuna 🤖</b>. Cada uno entra con 500 monedas del duelo: apostáis por turnos a rojo o negro y quien se quede sin monedas pierde. El ganador se lleva <b>250 🪙</b> de premio.</p>
+        <div class="duelbar">
+          <div class="side"><div class="face">😎</div><b id="duelMeName">Tú</b><div class="bal">🪙 <span id="duelMe">500</span></div></div>
+          <div style="font-size:24px;font-weight:900">VS</div>
+          <div class="side"><div class="face">🤖</div><b>Don Fortuna</b><div class="bal">🪙 <span id="duelBot">500</span></div></div>
+        </div>
+        <div class="result" id="duelResult"></div>
+        <div class="mut">Tu apuesta de esta ronda:</div>
+        <div class="chips" id="duelChips"></div>
+        <div class="row">
+          <button class="bigbtn red" id="duelRed">🔴 Rojo</button>
+          <button class="bigbtn" id="duelBlack" style="background:linear-gradient(180deg,#455a64,#263238);box-shadow:0 6px 0 #102027">⚫ Negro</button>
+        </div>
+        <div style="height:10px"></div>
+        <button class="bigbtn gold hidden" id="duelAgain">⚔️ ¡Revancha inmediata contra Don Fortuna!</button>
+        <div id="chat"></div>
+        <div class="quick" id="quickChat"></div>
+      </div>
+      <div class="card">
+        <h2>🎱 Duelo de bingo</h2>
+        <p class="mut">Entrada <b>100 🪙</b>. Tú y Don Fortuna tenéis un cartón 3×3; van saliendo bolas y gana quien complete una línea primero. Premio: <b>200 🪙</b>.</p>
+        <div class="row" style="text-align:center"><b>Tu cartón</b><b>Don Fortuna 🤖</b></div>
+        <div class="row">
+          <div class="bingo-grid" id="bingoMe"></div>
+          <div class="bingo-grid" id="bingoBot"></div>
+        </div>
+        <div class="result" id="bingoResult"></div>
+        <button class="bigbtn gold" id="bingoBtn">Jugar al bingo · 100 🪙</button>
+      </div>
+      <div class="card">
+        <h2>🏆 Torneo relámpago</h2>
+        <p class="mut">Tres rivales seguidos a la ruleta, 300 monedas por duelo. Cada victoria suma premio y el campeón se lleva el bote. Don Fortuna espera en la final. 😏</p>
+        <div class="result" id="tourneyResult"></div>
+        <button class="bigbtn red" id="tourneyBtn">Entrar al torneo · 100 🪙</button>
+      </div>
+    </section>
+
+    <!-- REFERIDOS -->
+    <section class="tab" id="tab-refs">
+      <div class="card">
+        <h2>🤝 Gente: enviar y pedir prestado</h2>
+        <p class="mut">Aquí las monedas se mueven entre jugadores: envía a un familiar, pide un préstamo con interés y plazo, y cuida tu reputación devolviendo a tiempo. <b>En esta versión los otros jugadores son simulados</b>; con servidor serán jugadores de verdad.</p>
+        <div class="mut">Tu reputación: <b id="repTxt">⭐⭐⭐</b> <span id="repNote"></span></div>
+        <div id="contacts"></div>
+        <label class="mut">Jugador</label>
+        <select id="contactSel"></select>
+        <div style="height:8px"></div>
+        <label class="mut">Cantidad de monedas</label>
+        <input id="transferAmt" type="number" min="10" step="10" value="100" inputmode="numeric">
+        <div class="chips" id="transferChips"></div>
+        <div style="height:10px"></div>
+        <div class="row">
+          <button class="bigbtn gold" id="sendBtn">Enviar monedas 💸</button>
+          <button class="bigbtn" id="loanBtn">Pedir préstamo 🤲</button>
+        </div>
+        <div id="debts"></div>
+        <h3>🧾 Historial de movimientos</h3>
+        <div id="history"><p class="mut">Todavía no hay movimientos.</p></div>
+      </div>
+      <div class="card">
+        <h2>👥 Invita y gana</h2>
+        <p class="mut">Tu código de referido. Quien entre con él empieza con <b>1.000 monedas</b> en vez de 500, y tú ganas <b>200 monedas</b> por cada jugador que empiece gracias a ti.</p>
+        <div class="codebox"><input id="myCode" readonly><button class="bigbtn" id="copyCode" style="width:auto;padding:12px 18px">Copiar</button></div>
+        <p class="mut" id="refStats"></p>
+        <div id="refList"></div>
+        <p class="mut"><small>En esta versión los referidos llegan simulados para que veas cómo se siente; con servidor serán jugadores de verdad y se evitarán trampas.</small></p>
+      </div>
+      <div class="card">
+        <h2>📊 Tu progreso</h2>
+        <div id="statsBox" class="mut"></div>
+        <div style="height:10px"></div>
+        <div class="paytable"><b>✨ Novedades de la versión 1.0.0</b><br>🎯 Misiones diarias, racha y logros.<br>🎱 Bingo y 🏆 torneo contra Don Fortuna.<br>🌟 Eventos sorpresa y negocio que se ve crecer.<br>🔐 Caja fuerte con cantidad a elegir.<br>📱 Instalable y sin conexión. Toca ✨ Novedades para el historial completo.</div>
+        <div style="height:10px"></div>
+        <h3>🏅 Logros</h3>
+        <div class="ach" id="achievements"></div>
+        <div style="height:12px"></div>
+        <div class="row">
+          <button class="bigbtn" id="tutorialBtn">📜 Cómo jugar</button>
+          <button class="bigbtn gold" id="newsBtn">✨ Novedades</button>
+        </div>
+        <div style="height:10px"></div>
+        <button class="bigbtn" id="settingsBtn" style="background:linear-gradient(180deg,#455a64,#263238);box-shadow:0 6px 0 #102027">⚙️ Ajustes</button>
+        <div style="height:10px"></div>
+        <button class="bigbtn" id="resetBtn" style="background:linear-gradient(180deg,#90a4ae,#607d8b);box-shadow:0 6px 0 #37474f">Reiniciar partida</button>
+      </div>
+    </section>
+  </div>
+
+  <footer>Creado por Rafael · Desarrollado con Miki<br>Versión 1.0.0 · Monedas del juego, sin valor real</footer>
 </div>
 
-<!-- ===== Modal de decisión / fin ===== -->
-<div class="overlay hidden" id="overlay">
-  <div class="modal" id="modal"></div>
-</div>
-<div class="overlay hidden" id="info-overlay">
-  <div class="modal" id="info-modal"></div>
-</div>
+<nav class="tabs hidden" id="tabs">
+  <button data-tab="biz" class="on"><span class="ic">🏪</span>Negocio</button>
+  <button data-tab="fortune"><span class="ic">🎰</span>Fortuna</button>
+  <button data-tab="lottery"><span class="ic">🎟️</span>Lotería</button>
+  <button data-tab="duel"><span class="ic">⚔️</span>Duelo</button>
+  <button data-tab="refs"><span class="ic">🤝</span>Gente</button>
+</nav>
+<div class="modal hidden" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
 
 <script>
 "use strict";
-/* ============================================================
-   Isla de las Estrellas — juego de tablero familiar por turnos.
-   El anfitrión (o el modo solo) es la autoridad del estado y lo
-   sincroniza a los invitados por PeerJS (WebRTC P2P).
-   ============================================================ */
-
-const $ = id => document.getElementById(id);
-const GAME_VERSION = "2.0.0";
-const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const DICE_MS = REDUCED_MOTION ? 120 : 980;
-const STEP_MS = REDUCED_MOTION ? 40 : 300;
-const STAR_GOAL = 4, STAR_COST = 12, FRAGMENT_COST = 6, SHIELD_COST = 5, CHARM_COST = 8;
-const MAX_ROUNDS = 30, START_COINS = 12;
-const COLORS = ["#e63946", "#1d7fd1", "#2a9d5c", "#f4840c"];
-const BOT_NAMES = ["Capitán Coco", "Luna Bot", "Tiburón Pepe", "Sirena Pixel"];
-const BOT_LINES = ["¡Esa estrella será mía! ⭐", "¡Buena tirada! 🎲", "La isla me quiere 😎", "¡Cuidado con el volcán! 🌋", "¡Vamos, vamos! 🏝️"];
-
-/* Tablero: 28 casillas en el borde de una cuadrícula 9x7 */
-const TILES = [
-  {t:"start",    icon:"🏁", name:"Salida"},
-  {t:"coins",    icon:"🪙", name:"Monedas", amt:4},
-  {t:"event",    icon:"🃏", name:"Evento"},
-  {t:"shop",     icon:"⭐", name:"Tienda de estrellas"},
-  {t:"coins",    icon:"🌴", name:"Palmera", amt:3},
-  {t:"trap",     icon:"🕳️", name:"Trampa", amt:5},
-  {t:"coins",    icon:"🪙", name:"Monedas", amt:4},
-  {t:"shortcut", icon:"🚀", name:"Atajo", amt:4},
-  {t:"event",    icon:"🃏", name:"Evento"},
-  {t:"market",   icon:"🛒", name:"Mercado"},
-  {t:"coins",    icon:"🐚", name:"Conchas", amt:5},
-  {t:"treasure", icon:"💎", name:"Tesoro", amt:9},
-  {t:"back",     icon:"🌊", name:"Ola", amt:3},
-  {t:"shop",     icon:"⭐", name:"Tienda de estrellas"},
-  {t:"event",    icon:"🃏", name:"Evento"},
-  {t:"coins",    icon:"🪙", name:"Monedas", amt:4},
-  {t:"trap",     icon:"🌋", name:"Volcán", amt:7},
-  {t:"shortcut", icon:"⛵", name:"Barco veloz", amt:5},
-  {t:"market",   icon:"🛒", name:"Mercado"},
-  {t:"coins",    icon:"🦀", name:"Cangrejos", amt:4},
-  {t:"event",    icon:"🃏", name:"Evento"},
-  {t:"shop",     icon:"⭐", name:"Tienda de estrellas"},
-  {t:"trap",     icon:"🕳️", name:"Trampa", amt:5},
-  {t:"fragment", icon:"✨", name:"Fragmento de estrella"},
-  {t:"coins",    icon:"🪙", name:"Monedas", amt:5},
-  {t:"event",    icon:"🃏", name:"Evento"},
-  {t:"market",   icon:"🛒", name:"Mercado"},
-  {t:"fragment", icon:"✨", name:"Fragmento de estrella"}
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n).toLocaleString("es-ES");
+const SAVE_KEY="negocio-fortuna-proto-v2";
+const OLD_SAVE_KEY="negocio-fortuna-proto-v1";
+const UPGRADES=[
+ {id:"panel",ic:"☀️",name:"Panel solar",desc:"+0,3 monedas/seg",base:180,growth:1.65,prod:0.3},
+ {id:"empleado",ic:"🧑‍💼",name:"Empleado",desc:"+0,8 monedas/seg",base:550,growth:1.7,prod:0.8},
+ {id:"expansion",ic:"🏬",name:"Expandir el local",desc:"+2 monedas/seg",base:1600,growth:1.75,prod:2},
+ {id:"auto",ic:"🤖",name:"Automatización",desc:"+5 monedas/seg",base:5000,growth:1.8,prod:5},
 ];
-/* Coordenadas (columna, fila) 1..9 x 1..7 recorriendo el borde en sentido horario desde abajo a la izquierda */
-const TILE_POS = (() => {
-  const pos = [];
-  for (let c = 1; c <= 9; c++) pos.push([c, 7]);          // fila inferior, izq -> der
-  for (let r = 6; r >= 1; r--) pos.push([9, r]);          // columna derecha, abajo -> arriba
-  for (let c = 8; c >= 1; c--) pos.push([c, 1]);          // fila superior, der -> izq
-  for (let r = 2; r <= 6; r++) pos.push([1, r]);          // columna izquierda, arriba -> abajo
-  return pos; // 28 posiciones
+const CONTACTS=[
+ {id:"yami",name:"Prima Yami",avatar:"💃",balance:2400,kindness:.85,rate:.10},
+ {id:"pedro",name:"Vecino Pedro",avatar:"🧔",balance:1500,kindness:.6,rate:.15},
+ {id:"carmen",name:"Doña Carmen",avatar:"👵",balance:3200,kindness:.95,rate:.08},
+ {id:"alex",name:"Compadre Alex",avatar:"🕶️",balance:900,kindness:.45,rate:.25},
+ {id:"mia",name:"Sobrina Mia",avatar:"🦋",balance:1100,kindness:.7,rate:.12},
+];
+const SCENES=["🏪","🏬","🏢","🏙️","🌆"];
+let S=null;
+function defaultState(name,refCode){
+  const code=(name||"JUGADOR").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8)||"JUGADOR";
+  return {name:name||"Jugador",refUsed:refCode||"",myCode:code+"-"+Math.floor(100+Math.random()*900),
+    coins:refCode?1000:500,vault:0,up:{panel:0,empleado:0,expansion:0,auto:0},
+    totalEarned:0,totalBet:0,totalWon:0,spins:0,refs:[],refEarned:0,loans:0,
+    energy:100,tapLevel:0,energyLevel:0,safe:0,contacts:JSON.parse(JSON.stringify(CONTACTS)),
+    debts:[],history:[],reputation:3,duelWins:0,duelStreak:0,rescueAt:0,
+    jackpot:5000,tickets:[],nextDraw:Date.now()+120000,sound:true,lastSeen:Date.now(),started:Date.now(),
+    taps:0,collects:0,upgradesBought:0,loansRepaid:0,sends:0,bingoWins:0,tourneyWins:0,duelsPlayed:0,
+    missions:{day:"",prog:{},claimed:{}},achClaimed:{},streak:{day:"",count:0},
+    settings:{vibrate:true,reduced:false},eventAt:0,seenTutorial:false};
+}
+function save(){ if(S){S.lastSeen=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(S));} }
+function load(){ try{return JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){return null;} }
+function migrate(old){
+  const base=defaultState(old.name||"Jugador",old.refUsed||"");
+  const merged=Object.assign(base,old);
+  merged.energy=100; merged.tapLevel=old.tapLevel||0; merged.energyLevel=old.energyLevel||0;
+  merged.safe=old.safe||0; merged.contacts=old.contacts||JSON.parse(JSON.stringify(CONTACTS));
+  merged.debts=old.debts||[]; merged.history=old.history||[]; merged.reputation=old.reputation||3;
+  merged.duelWins=old.duelWins||0; merged.duelStreak=old.duelStreak||0; merged.rescueAt=old.rescueAt||0;
+  merged.migrated=true; return merged;
+}
+function tapValue(){ return 2+S.tapLevel; }
+function energyMax(){ return 100+S.energyLevel*40; }
+function addHistory(txt){ S.history.unshift({txt,at:Date.now()}); S.history=S.history.slice(0,30); }
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function missionProg(key,n){ if(!S)return; ensureMissions(); S.missions.prog[key]=(S.missions.prog[key]||0)+(n||1); }
+function ensureMissions(){ if(!S.missions||S.missions.day!==todayKey())S.missions={day:todayKey(),prog:{},claimed:{}}; }
+function vibrate(ms){ if(S&&S.settings&&S.settings.vibrate&&navigator.vibrate)navigator.vibrate(ms); }
+function prodPerSec(){ let p=0.2; for(const u of UPGRADES)p+=u.prod*(S.up[u.id]||0); return p; }
+function vaultCap(){ return Math.max(300,prodPerSec()*1800); }
+function bizLevel(){ return 1+Math.floor(Object.values(S.up).reduce((a,b)=>a+b,0)/4); }
+function upgradeCost(u){ return Math.round(u.base*Math.pow(u.growth,S.up[u.id]||0)); }
+/* Sonido */
+let AC=null;
+function beep(f,d,type){ if(!S||!S.sound)return; try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){} }
+function sndCoin(){beep(900,.12,"triangle");setTimeout(()=>beep(1350,.18,"triangle"),90);}
+function sndWin(){[660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle"),i*110));}
+function sndLose(){beep(220,.3,"sawtooth");}
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2600);}
+function coinRain(n){for(let i=0;i<Math.min(n,14);i++){const s=document.createElement("span");s.className="coinfly";s.textContent="🪙";s.style.left=(15+Math.random()*70)+"vw";s.style.top=(55+Math.random()*20)+"vh";document.body.appendChild(s);setTimeout(()=>s.remove(),1050);}}
+function addCoins(n,why){ S.coins+=n; if(n>0)S.totalEarned+=n; renderCoins(true); save(); }
+function renderCoins(bump){ $("coins").textContent=fmt(S.coins); if(bump){$("coinBox").classList.remove("bump");void $("coinBox").offsetWidth;$("coinBox").classList.add("bump");} const broke=S.coins<25&&S.vault<25&&(S.safe||0)<25; $("rescueCard").classList.toggle("hidden",!broke); }
+/* Negocio */
+function renderBiz(){
+  const lvl=bizLevel();
+  $("bizTitle").textContent="Negocio de "+S.name+" · Nivel "+lvl;
+  $("bizScene").textContent=SCENES[Math.min(SCENES.length-1,lvl-1)];
+  $("bizSign").textContent=SCENES[Math.min(SCENES.length-1,lvl-1)]+" Negocio de "+S.name;
+  const stages=["Un puestito con sueños grandes","Ya parece una tienda de barrio","¡El local crece y llegan clientes!","Un negocio que se respeta en la zona","¡Imperio comercial en construcción!"];
+  $("bizStage").textContent=stages[Math.min(stages.length-1,lvl-1)];
+  const cust=["🧍","🚶","🧑","👩","🧔","👵","🧒","💃"];
+  const nCust=Math.min(8,1+Math.floor(prodPerSec()));
+  $("bizCustomers").textContent=cust.slice(0,nCust).join("");
+  $("prodRate").textContent=prodPerSec().toFixed(1).replace(".",",");
+  $("vault").textContent=fmt(S.vault);
+  $("vaultCap").textContent=fmt(vaultCap());
+  $("vaultBar").style.width=Math.min(100,S.vault/vaultCap()*100)+"%";
+  let best=null; for(const u of UPGRADES){const c=upgradeCost(u); if(!best||c<best.c)best={u,c};}
+  $("nextGoal").textContent=S.coins>=best.c?"¡Ya puedes mejorar!":"siguiente mejora en ~"+Math.max(1,Math.ceil((best.c-S.coins-Math.floor(S.vault))/prodPerSec()))+" s de producción";
+  $("upgrades").innerHTML=UPGRADES.map(u=>{
+    const lvl=S.up[u.id]||0,c=upgradeCost(u);
+    return `<div class="upgrade"><div class="ic">${u.ic}</div><div class="info"><span class="lvl">NIVEL ${lvl}</span><b>${u.name}</b><span class="mut">${u.desc}</span></div><button data-up="${u.id}" ${S.coins<c?"disabled":""}>🪙 ${fmt(c)}</button></div>`;
+  }).join("");
+  $("tapValue").textContent=tapValue();
+  $("energyTxt").textContent=Math.floor(S.energy)+"/"+energyMax();
+  $("energyBar").style.width=Math.min(100,S.energy/energyMax()*100)+"%";
+  $("tapBtn").classList.toggle("tired",S.energy<1);
+  $("safeAmt").textContent=fmt(S.safe||0);
+  const tapCost=Math.round(220*Math.pow(1.85,S.tapLevel));
+  const enCost=Math.round(180*Math.pow(1.8,S.energyLevel));
+  $("tapUpgrades").innerHTML=
+    `<div class="upgrade"><div class="ic">🧤</div><div class="info"><span class="lvl">NIVEL ${S.tapLevel}</span><b>Toque más fuerte</b><span class="mut">+1 moneda por toque</span></div><button id="tapUpBtn" ${S.coins<tapCost?"disabled":""}>🪙 ${fmt(tapCost)}</button></div>`+
+    `<div class="upgrade"><div class="ic">⚡</div><div class="info"><span class="lvl">NIVEL ${S.energyLevel}</span><b>Más energía</b><span class="mut">+40 de energía máxima</span></div><button id="energyUpBtn" ${S.coins<enCost?"disabled":""}>🪙 ${fmt(enCost)}</button></div>`;
+  $("tapUpBtn").onclick=()=>{if(S.coins<tapCost)return;S.coins-=tapCost;S.tapLevel++;sndCoin();toast("🧤 Ahora cada toque da "+tapValue()+" monedas");renderCoins(true);renderBiz();save();};
+  $("energyUpBtn").onclick=()=>{if(S.coins<enCost)return;S.coins-=enCost;S.energyLevel++;S.energy=energyMax();sndCoin();toast("⚡ Energía máxima: "+energyMax());renderCoins(true);renderBiz();save();};
+  document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{
+    const u=UPGRADES.find(x=>x.id===b.dataset.up),c=upgradeCost(u);
+    if(S.coins<c)return; S.coins-=c; S.up[u.id]++; S.upgradesBought=(S.upgradesBought||0)+1; missionProg("upgrade"); sndCoin(); coinRain(6);
+    toast(u.ic+" "+u.name+" nivel "+S.up[u.id]+" · ahora produces "+prodPerSec().toFixed(1).replace(".",",")+"/seg");
+    renderCoins(true); renderBiz(); save();
+  });
+}
+$("collectBtn").onclick=()=>{
+  const amt=Math.floor(S.vault); if(amt<=0){toast("La caja aún está vacía, dale unos segundos ⏳");return;}
+  S.vault-=amt; S.collects=(S.collects||0)+1; missionProg("collect"); addCoins(amt); sndCoin(); coinRain(12); toast("🧺 Recogiste "+fmt(amt)+" monedas"); renderBiz();
+};
+$("rescueBtn").onclick=()=>{
+  if(Date.now()-(S.rescueAt||0)<600000){toast("La familia ya te ayudó hace poco. Toca la moneda o pide un préstamo en Gente 🤝");return;}
+  S.rescueAt=Date.now(); addHistory("🤲 Ayuda de emergencia de la familia: +100 🪙");
+  addCoins(100); sndCoin(); toast("🤲 La familia te regaló 100 monedas. ¡A recuperarse!"); renderBiz(); renderPeople();
+};
+/* Toque principal */
+let combo=0,lastTapAt=0;
+$("tapBtn").addEventListener("pointerdown",e=>{
+  if(!S)return;
+  if(S.energy<1){toast("⚡ Sin energía. Se recarga sola, espera unos segundos.");beep(200,.15,"sawtooth");return;}
+  S.energy-=1;
+  const now=Date.now();
+  combo=(now-lastTapAt<900)?combo+1:1; lastTapAt=now;
+  const comboBonus=combo>=30?3:combo>=20?2:combo>=10?1:0;
+  const crit=Math.random()<0.04;
+  const gain=(tapValue()+comboBonus)*(crit?5:1);
+  S.coins+=gain; S.totalEarned+=gain; S.taps=(S.taps||0)+1; missionProg("taps"); if(crit)vibrate(35);
+  $("comboTxt").textContent=combo>=5?("🔥 Combo x"+combo+(comboBonus?" · +"+comboBonus+" por toque":"")):"";
+  const f=document.createElement("span");f.className="floatplus";
+  f.textContent=(crit?"💥 +":"+")+gain;
+  f.style.left=(e.clientX-18+(Math.random()*36-18))+"px"; f.style.top=(e.clientY-24)+"px";
+  if(crit)f.style.fontSize="36px";
+  document.body.appendChild(f); setTimeout(()=>f.remove(),960);
+  beep(650+Math.min(combo,30)*18,.07,"triangle");
+  if(crit){sndWin();toast("💥 ¡Toque crítico! x5");}
+  renderCoins(); renderBiz(); save();
+});
+/* Caja fuerte */
+function safeAmount(max){const v=Math.floor(+$("safeAmtInput").value||0);return Math.max(0,Math.min(v,Math.floor(max)));}
+$("safeIn").onclick=()=>{const a=safeAmount(S.coins);if(a<=0){toast("Escribe una cantidad válida y asegúrate de tener monedas 😅");return;}S.coins-=a;S.safe+=a;addHistory("🔐 Guardaste "+fmt(a)+" 🪙 en la caja fuerte");sndCoin();toast("🔐 Guardadas "+fmt(a)+" monedas a salvo");renderCoins();renderBiz();renderPeople();save();};
+$("safeOut").onclick=()=>{const a=safeAmount(S.safe);if(a<=0){toast("Escribe una cantidad válida o la caja fuerte está vacía 🔐");return;}S.safe-=a;S.coins+=a;addHistory("🔐 Sacaste "+fmt(a)+" 🪙 de la caja fuerte");sndCoin();toast("🪙 Sacaste "+fmt(a)+" monedas");renderCoins(true);renderBiz();renderPeople();save();};
+(function safeQuick(){
+  const box=$("safeChips");
+  [100,500,1000,5000].forEach(v=>{const b=document.createElement("button");b.textContent=fmt(v);b.onclick=()=>{$("safeAmtInput").value=v;beep(700,.06);};box.appendChild(b);});
+  const all=document.createElement("button");all.textContent="Todo lo que tengo";all.onclick=()=>{$("safeAmtInput").value=Math.floor(S?S.coins:0);beep(700,.06);};box.appendChild(all);
+  const allSafe=document.createElement("button");allSafe.textContent="Todo lo guardado";allSafe.onclick=()=>{$("safeAmtInput").value=Math.floor(S?S.safe:0);beep(700,.06);};box.appendChild(allSafe);
+  const tbox=$("transferChips");
+  [50,100,250,500,1000].forEach(v=>{const b=document.createElement("button");b.textContent=fmt(v);b.onclick=()=>{$("transferAmt").value=v;beep(700,.06);};tbox.appendChild(b);});
 })();
-
-/* Cartas de evento: cada una ofrece 2 opciones; el anfitrión resuelve el efecto */
-const EVENTS = [
-  {id:"cofre", title:"🗝️ Un cofre misterioso", text:"Encuentras un cofre enterrado en la arena. ¿Qué haces?",
-   options:[{id:"abrir", label:"Abrir el cofre", desc:"50% de ganar 10 monedas, 50% de perder 4"},
-            {id:"vender", label:"Venderlo sin abrir", desc:"Ganas 5 monedas seguras"}]},
-  {id:"mercader", title:"🧙 El mercader errante", text:"Un mercader te ofrece un fragmento de estrella brillante.",
-   options:[{id:"comprar", label:"Comprar el fragmento (6 monedas)", desc:"3 fragmentos forman una estrella", cost:6},
-            {id:"saludar", label:"Solo saludar", desc:"Te regala 3 monedas por amable"}]},
-  {id:"tormenta", title:"⛈️ Se acerca una tormenta", text:"El cielo se pone negro sobre la isla.",
-   options:[{id:"refugio", label:"Refugiarte en la cueva (3 monedas)", desc:"Estás a salvo", cost:3},
-            {id:"arriesgar", label:"Seguir caminando", desc:"50% de hallar 8 monedas, 50% de perder 6"}]},
-  {id:"fuente", title:"⛲ La fuente mágica", text:"Dicen que su agua protege a quien la bebe.",
-   options:[{id:"beber", label:"Beber de la fuente", desc:"Ganas un escudo 🛡️"},
-            {id:"llenar", label:"Llenar tu cantimplora", desc:"Ganas 4 monedas vendiendo el agua"}]},
-  {id:"mapa", title:"🗺️ Un mapa del tesoro", text:"Un loro te entrega un mapa con una X marcada.",
-   options:[{id:"seguir", label:"Seguir el mapa (4 monedas)", desc:"Avanzas 4 casillas", cost:4},
-            {id:"vender", label:"Vender el mapa", desc:"Ganas 6 monedas"}]},
-  {id:"fugaz", title:"🌠 Una estrella fugaz", text:"Cruza el cielo justo encima de ti. ¡Pide un deseo!",
-   options:[{id:"deseo", label:"Pedir un deseo", desc:"40% de ganar un fragmento ✨"},
-            {id:"mirar", label:"Disfrutar el espectáculo", desc:"Ganas 5 monedas de pura suerte"}]}
+/* Gente: enviar y préstamos entre jugadores (simulados) */
+function repStars(){return "⭐".repeat(Math.max(1,Math.min(5,Math.round(S.reputation))))+"☆".repeat(5-Math.max(1,Math.min(5,Math.round(S.reputation))));}
+function renderPeople(){
+  if(!S)return;
+  $("repTxt").textContent=repStars();
+  $("repNote").textContent=S.reputation>=4?"· te prestan fácil":S.reputation>=2.5?"· confianza normal":"· te prestan con cuidado";
+  $("contacts").innerHTML=S.contacts.map(c=>`<div class="contact"><div class="avatar">${c.avatar}</div><div class="info"><b>${c.name}</b><br><span class="mut">Tiene 🪙 ${fmt(c.balance)} · interés ${Math.round(c.rate*100)}%</span></div></div>`).join("");
+  const sel=$("contactSel"),cur=sel.value;
+  sel.innerHTML=S.contacts.map(c=>`<option value="${c.id}">${c.avatar} ${c.name}</option>`).join("");
+  if(cur)sel.value=cur;
+  $("debts").innerHTML=S.debts.length?("<h3>📜 Tus préstamos</h3>"+S.debts.map((d,i)=>{
+    const left=Math.max(0,Math.ceil((d.due-Date.now())/1000));
+    return `<div class="debt">Debes <b>🪙 ${fmt(d.owe)}</b> a <b>${d.fromName}</b> · ${d.overdue?"<b style='color:var(--red)'>¡VENCIDO!</b>":"vence en "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}<div style="height:8px"></div><button class="bigbtn gold" data-repay="${i}">Devolver 🪙 ${fmt(d.owe)}</button></div>`;
+  }).join("")):"";
+  document.querySelectorAll("[data-repay]").forEach(b=>b.onclick=()=>{
+    const d=S.debts[+b.dataset.repay]; if(!d)return;
+    if(S.coins<d.owe){toast("No te alcanza para devolver "+fmt(d.owe)+" 😅 Toca la moneda o saca de la caja fuerte.");return;}
+    S.coins-=d.owe;
+    const c=S.contacts.find(x=>x.id===d.fromId); if(c)c.balance+=d.owe;
+    S.reputation=Math.min(5,S.reputation+(d.overdue?0.1:0.4));
+    addHistory("✅ Devolviste "+fmt(d.owe)+" 🪙 a "+d.fromName);
+    S.debts.splice(+b.dataset.repay,1); S.loansRepaid=(S.loansRepaid||0)+1; missionProg("people");
+    sndWin(); toast("✅ Préstamo devuelto a "+d.fromName+". Tu reputación sube ⭐");
+    renderCoins(true); renderBiz(); renderPeople(); save();
+  });
+  $("history").innerHTML=S.history.length?S.history.map(h=>`<div class="hist">${h.txt}</div>`).join(""):'<p class="mut">Todavía no hay movimientos.</p>';
+}
+$("sendBtn").onclick=()=>{
+  const c=S.contacts.find(x=>x.id===$("contactSel").value);
+  const amt=Math.floor(+$("transferAmt").value||0);
+  if(!c||amt<10){toast("Pon una cantidad de al menos 10 🪙");return;}
+  if(S.coins<amt){toast("No tienes tantas monedas 😅");return;}
+  S.coins-=amt; c.balance+=amt; S.sends=(S.sends||0)+1; missionProg("people"); S.reputation=Math.min(5,S.reputation+0.1);
+  addHistory("💸 Enviaste "+fmt(amt)+" 🪙 a "+c.name);
+  sndCoin(); coinRain(8); toast("💸 Enviaste "+fmt(amt)+" monedas a "+c.name);
+  renderCoins(); renderBiz(); renderPeople(); save();
+};
+$("loanBtn").onclick=()=>{
+  const c=S.contacts.find(x=>x.id===$("contactSel").value);
+  const amt=Math.floor(+$("transferAmt").value||0);
+  if(!c||amt<10){toast("Pon una cantidad de al menos 10 🪙");return;}
+  if(S.debts.length>=3){toast("Ya tienes 3 préstamos. Devuelve uno primero 📜");return;}
+  if(c.balance<amt){toast(c.name+" no tiene tantas monedas ahora 😅");return;}
+  const chance=c.kindness*(S.reputation/5)*(amt>600?0.55:amt>300?0.8:1);
+  if(Math.random()>chance){
+    addHistory("🙅 "+c.name+" no te prestó "+fmt(amt)+" 🪙");
+    toast("🙅 "+c.name+" dijo que ahora no puede. Prueba con otro o pide menos.");
+    sndLose(); renderPeople(); save(); return;
+  }
+  const owe=Math.round(amt*(1+c.rate));
+  c.balance-=amt; S.coins+=amt; S.loans++;
+  S.debts.push({fromId:c.id,fromName:c.name,amount:amt,owe,due:Date.now()+180000,overdue:false});
+  addHistory("🤲 "+c.name+" te prestó "+fmt(amt)+" 🪙 · devuelves "+fmt(owe)+" en 3 min");
+  sndWin(); coinRain(10);
+  toast("🤲 "+c.name+" te prestó "+fmt(amt)+". Devuelves "+fmt(owe)+" en 3 minutos.");
+  renderCoins(true); renderBiz(); renderPeople(); save();
+};
+/* Chips de apuesta */
+function makeChips(elId,values,initial){
+  const el=$(elId); let val=initial;
+  el.innerHTML=values.map(v=>`<button data-v="${v}" class="${v===initial?"on":""}">🪙 ${v}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{val=+b.dataset.v;el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));beep(700,.07);});
+  return ()=>val;
+}
+const slotBet=makeChips("slotChips",[10,25,50,100,250],25);
+const rouletteBet=makeChips("rouletteChips",[10,25,50,100,250],25);
+const duelBet=makeChips("duelChips",[25,50,100,200],50);
+/* Tragaperras */
+const SYMBOLS=[["🍒",26,6],["🍋",22,8],["🍇",18,12],["🔔",14,18],["⭐",11,30],["💎",9,60]];
+function drawSymbol(){let r=Math.random()*100;for(const [s,w]of SYMBOLS){if((r-=w)<=0)return s;}return "🍒";}
+let spinning=false;
+$("spinBtn").onclick=()=>{
+  if(spinning)return; const bet=slotBet();
+  if(S.coins<bet){toast("No te alcanza para esa apuesta 😅");return;}
+  spinning=true; S.coins-=bet; S.totalBet+=bet; S.spins++; missionProg("bet"); renderCoins(); save();
+  const final=[drawSymbol(),drawSymbol(),drawSymbol()];
+  const reels=[$("reel0"),$("reel1"),$("reel2")];
+  $("slotResult").textContent=""; $("slotResult").className="result";
+  reels.forEach(r=>r.classList.add("spin"));
+  const iv=setInterval(()=>{reels.forEach((r,i)=>{if(r.classList.contains("spin"))r.textContent=SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)][0];});beep(500+Math.random()*300,.05,"square");},90);
+  [700,1200,1750].forEach((t,i)=>setTimeout(()=>{
+    reels[i].classList.remove("spin"); reels[i].textContent=final[i]; beep(300,.12,"triangle");
+    if(i===2){clearInterval(iv);spinning=false;resolveSlots(final,bet);}
+  },t));
+};
+function resolveSlots(f,bet){
+  let mult=0;
+  if(f[0]===f[1]&&f[1]===f[2])mult=SYMBOLS.find(s=>s[0]===f[0])[2];
+  else if(f[0]===f[1]||f[1]===f[2]||f[0]===f[2])mult=1;
+  const res=$("slotResult");
+  if(mult>1){const win=bet*mult;S.totalWon+=win;addCoins(win);res.textContent="🎉 ¡"+fmt(win)+" monedas! (×"+mult+")";res.className="result win";sndWin();coinRain(14);}
+  else if(mult===1){addCoins(bet);res.textContent="Dos iguales: recuperas tu apuesta 🪙";res.className="result";sndCoin();}
+  else{res.textContent="Nada esta vez… el negocio sigue produciendo 💪";res.className="result lose";sndLose();}
+  renderBiz();
+}
+/* Ruleta 0-12 */
+const REDS=new Set([1,3,5,7,9,12]);
+function numColor(n){return n===0?"green":(REDS.has(n)?"red":"black");}
+(function buildWheel(){
+  const w=$("wheel"); const seg=360/13; let grad=[];
+  for(let n=0;n<=12;n++){const c=numColor(n)==="green"?"#12a365":numColor(n)==="red"?"#e0393e":"#263238";grad.push(`${c} ${n*seg}deg ${(n+1)*seg}deg`);}
+  w.style.background=`conic-gradient(${grad.join(",")})`;
+  for(let n=0;n<=12;n++){const a=(n+.5)*seg*Math.PI/180;const s=document.createElement("span");s.className="num";s.textContent=n;s.style.transform=`translate(-50%,-50%) translate(${Math.sin(a)*88}px,${-Math.cos(a)*88}px)`;w.appendChild(s);}
+  const hub=document.createElement("div");hub.textContent="🎡";hub.style.cssText="position:absolute;inset:38%;background:#241b00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px";w.appendChild(hub);
+})();
+let betType="red",wheelDeg=0,rolling=false;
+document.querySelectorAll("[data-bet]").forEach(b=>b.onclick=()=>{
+  betType=b.dataset.bet;
+  document.querySelectorAll("[data-bet]").forEach(x=>x.classList.toggle("on",x===b));
+  $("numPick").classList.toggle("hidden",betType!=="number"); beep(700,.07);
+});
+document.querySelector('[data-bet="red"]').classList.add("on");
+function spinWheel(cb){
+  const result=Math.floor(Math.random()*13),seg=360/13;
+  const target=wheelDeg+360*5+((360-((result+.5)*seg))-(wheelDeg%360)+360)%360;
+  wheelDeg=target; $("wheel").style.transform=`rotate(${target}deg)`;
+  let ticks=0; const iv=setInterval(()=>{beep(600+((ticks++)%5)*80,.04,"square");},160);
+  setTimeout(()=>{clearInterval(iv);cb(result);},4300);
+}
+$("rouletteBtn").onclick=()=>{
+  if(rolling)return; const bet=rouletteBet();
+  if(S.coins<bet){toast("No te alcanza para esa apuesta 😅");return;}
+  const myNum=Math.max(0,Math.min(12,parseInt($("rouletteNum").value)||0));
+  rolling=true; S.coins-=bet; S.totalBet+=bet; S.spins++; missionProg("bet"); renderCoins(); save();
+  $("rouletteResult").textContent="Girando… 🎡"; $("rouletteResult").className="result";
+  spinWheel(result=>{
+    rolling=false; const res=$("rouletteResult");
+    const col=numColor(result),label=result+" "+(col==="red"?"🔴":col==="black"?"⚫":"🟢");
+    let mult=0;
+    if(betType==="number"&&result===myNum)mult=10;
+    if((betType==="red"||betType==="black")&&col===betType)mult=2;
+    if(mult>0){const win=bet*mult;S.totalWon+=win;addCoins(win);res.textContent="Salió el "+label+" · ¡Ganaste "+fmt(win)+"! 🎉";res.className="result win";sndWin();coinRain(14);}
+    else{res.textContent="Salió el "+label+" · Esta vez no 😅";res.className="result lose";sndLose();}
+    renderBiz();
+  });
+};
+/* Lotería */
+let picked=new Set();
+(function buildNums(){
+  $("lottoNums").innerHTML=Array.from({length:20},(_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join("");
+  document.querySelectorAll("#lottoNums button").forEach(b=>b.onclick=()=>{
+    const n=+b.dataset.n;
+    if(picked.has(n))picked.delete(n); else if(picked.size<3)picked.add(n); else {toast("Solo 3 números por boleto 🎟️");return;}
+    b.classList.toggle("on",picked.has(n)); beep(750,.07);
+  });
+})();
+$("ticketBtn").onclick=()=>{
+  if(picked.size!==3){toast("Elige 3 números primero 🎟️");return;}
+  if(S.coins<50){toast("El boleto cuesta 50 monedas 😅");return;}
+  S.coins-=50; S.jackpot+=40; S.tickets.push([...picked].sort((a,b)=>a-b));
+  picked.clear(); document.querySelectorAll("#lottoNums button").forEach(b=>b.classList.remove("on"));
+  renderCoins(); renderLotto(); save(); sndCoin(); toast("🎟️ Boleto comprado. ¡Suerte!");
+};
+function renderLotto(){
+  $("jackpot").textContent=fmt(S.jackpot);
+  $("myTickets").textContent=S.tickets.length?("Tus boletos: "+S.tickets.map(t=>t.join("-")).join(" · ")):"Sin boletos para este sorteo.";
+}
+function runDraw(){
+  const win=new Set(); while(win.size<3)win.add(1+Math.floor(Math.random()*20));
+  const arr=[...win].sort((a,b)=>a-b);
+  $("drawBalls").innerHTML=arr.map((n,i)=>`<span class="ball" style="animation-delay:${i*.45}s">${n}</span>`).join("");
+  let prize=0,best=0;
+  for(const t of S.tickets){const hits=t.filter(n=>win.has(n)).length;best=Math.max(best,hits);
+    if(hits===3)prize+=S.jackpot; else if(hits===2)prize+=300; else if(hits===1)prize+=60;}
+  const res=$("lottoResult");
+  if(best===3){res.textContent="🎉🎉 ¡PREMIO ACUMULADO! Ganaste "+fmt(prize)+" monedas";res.className="result win";S.jackpot=5000;sndWin();coinRain(16);}
+  else if(prize>0){res.textContent="Salieron "+arr.join("-")+" · Ganaste "+fmt(prize)+" monedas 🎉";res.className="result win";sndWin();coinRain(10);}
+  else{res.textContent="Salieron "+arr.join("-")+(S.tickets.length?" · Sin premio esta vez 😅":"");res.className="result";}
+  if(prize>0){S.totalWon+=prize;addCoins(prize);}
+  S.tickets=[]; S.jackpot+=250; S.nextDraw=Date.now()+120000;
+  renderLotto(); renderBiz(); save();
+}
+/* Duelo contra bot */
+let duel={me:500,bot:500,active:true,busy:false};
+const BOT_LINES=["😏 ¿Seguro que quieres apostar eso?","🤖 Mi ruleta nunca duerme.","😎 En mi barrio me llaman Don Fortuna.","🪙 Esas monedas se verían bien en mi caja…","🔥 ¡Esto se pone bueno!","😅 Uy, casi…","🏆 El premio ya tiene mi nombre.","🎩 Yo no pierdo, yo cobro experiencia.","🍀 La suerte me debe dinero a mí.","👀 Te estoy viendo dudar…","💸 Apuesta más, que me gusta el riesgo.","😤 ¡Eso fue suerte, no talento!","🃏 Tengo un as bajo la manga metálica.","🏃 Corre a tocar tu monedita y vuelve."];
+function chatMsg(text,who){
+  const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  $("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight;
+}
+function renderDuel(){$("duelMe").textContent=fmt(duel.me);$("duelBot").textContent=fmt(duel.bot);$("duelMeName").textContent=S?S.name:"Tú";}
+function duelRound(color){
+  if(!duel.active||duel.busy)return;
+  const bet=Math.min(duelBet(),duel.me,duel.bot);
+  if(bet<=0)return;
+  duel.busy=true;
+  const botColor=Math.random()<.5?"red":"black";
+  chatMsg("Apuesto "+bet+" al "+(color==="red"?"🔴 rojo":"⚫ negro"),"me");
+  setTimeout(()=>chatMsg("Yo voy al "+(botColor==="red"?"🔴 rojo":"⚫ negro")+". ¡Gira!","bot"),500);
+  $("duelResult").textContent="Girando la ruleta del duelo… 🎡";$("duelResult").className="result";
+  setTimeout(()=>{
+    const result=Math.floor(Math.random()*13),col=numColor(result);
+    const label=result+" "+(col==="red"?"🔴":col==="black"?"⚫":"🟢");
+    let txt="Salió el "+label+". ";
+    if(col===color&&col!==botColor){duel.me+=bet;duel.bot-=bet;txt+="¡Ganaste la ronda! +"+bet+" 🎉";sndWin();}
+    else if(col===botColor&&col!==color){duel.bot+=bet;duel.me-=bet;txt+="Don Fortuna gana la ronda 😅";sndLose();chatMsg(BOT_LINES[Math.floor(Math.random()*BOT_LINES.length)],"bot");}
+    else{txt+="Empate, nadie pierde. Otra vez.";beep(500,.15);}
+    $("duelResult").textContent=txt; renderDuel(); duel.busy=false;
+    if(duel.bot<=0||duel.me<=0){
+      duel.active=false; S.duelsPlayed=(S.duelsPlayed||0)+1; $("duelAgain").classList.remove("hidden");
+      if(duel.bot<=0){addCoins(250);S.totalWon+=250;S.duelWins++;missionProg("duel");S.duelStreak++;$("duelResult").textContent="🏆 ¡Dejaste a Don Fortuna sin monedas! Premio: 250 🪙";$("duelResult").className="result win";chatMsg("😱 ¡Me dejaste seco! Revancha… algún día.","bot");sndWin();coinRain(16);}
+      else{S.duelStreak=0;$("duelResult").textContent="🤖 Don Fortuna te dejó sin monedas del duelo. Tu negocio sigue produciendo, no pasa nada.";$("duelResult").className="result lose";chatMsg("🏆 ¡El premio es mío! Cuando quieras, revancha.","bot");}
+      renderBiz(); save();
+    }
+  },1600);
+}
+$("duelRed").onclick=()=>duelRound("red");
+$("duelBlack").onclick=()=>duelRound("black");
+$("duelAgain").onclick=()=>{duel={me:500,bot:500,active:true,busy:false};$("duelAgain").classList.add("hidden");$("duelResult").textContent="";renderDuel();chatMsg("⚔️ Nueva revancha. ¡Que gane el mejor!","sys");};
+["😏 Te voy a ganar","🔥 ¡Vamos!","😂 Esa no te la crees ni tú","🪙 Hoy me llevo el premio"].forEach(t=>{
+  const b=document.createElement("button");b.textContent=t;
+  b.onclick=()=>{chatMsg(t,"me");setTimeout(()=>chatMsg(BOT_LINES[Math.floor(Math.random()*BOT_LINES.length)],"bot"),800);};
+  $("quickChat").appendChild(b);
+});
+/* Referidos */
+const REF_NAMES=["Tu prima Yami","El vecino Pedro","Tu tío Jorge","La amiga de tu hermana","Tu primo Luis","Doña Carmen","El compadre Alex","Tu sobrina Mia"];
+function renderRefs(){
+  $("myCode").value=S.myCode;
+  $("refStats").innerHTML="Referidos que han entrado: <b>"+S.refs.length+"</b> · Ganado por referidos: <b>🪙 "+fmt(S.refEarned)+"</b>";
+  $("refList").innerHTML=S.refs.slice().reverse().map(r=>`<div class="refitem"><span>👤 ${r.name}</span><b>+200 🪙</b></div>`).join("")||'<p class="mut">Todavía nadie. Comparte tu código y mira cómo crece tu negocio.</p>';
+  $("statsBox").innerHTML=
+    "Negocio nivel <b>"+bizLevel()+"</b> · Producción <b>"+prodPerSec().toFixed(1).replace(".",",")+"/seg</b><br>"+
+    "Monedas ganadas en total: <b>🪙 "+fmt(S.totalEarned)+"</b><br>"+
+    "Apostado en fortuna: <b>🪙 "+fmt(S.totalBet)+"</b> · Ganado apostando: <b>🪙 "+fmt(S.totalWon)+"</b><br>"+
+    "Giros jugados: <b>"+S.spins+"</b> · Préstamos entre jugadores: <b>"+S.loans+"</b> · Reputación: <b>"+repStars()+"</b><br>"+
+    "Victorias contra Don Fortuna: <b>"+(S.duelWins||0)+"</b> · Racha: <b>"+(S.duelStreak||0)+"</b> · En caja fuerte: <b>🔐 "+fmt(S.safe||0)+"</b><br>"+
+    "Toques: <b>"+fmt(S.taps||0)+"</b> · Bingos ganados: <b>"+(S.bingoWins||0)+"</b> · Torneos ganados: <b>"+(S.tourneyWins||0)+"</b> · Racha de días: <b>🔥 "+((S.streak&&S.streak.count)||0)+"</b>"+
+    (S.refUsed?("<br>Entraste con el código <b>"+S.refUsed+"</b>"+(S.refUsed==="RAFAEL"?" (¡el del creador! 👑)":"")):"<br>Entraste sin código de referido.");
+}
+$("copyCode").onclick=async()=>{
+  try{await navigator.clipboard.writeText(S.myCode);toast("📋 Código copiado: "+S.myCode);}
+  catch(e){$("myCode").select();toast("Tu código es "+S.myCode);}
+};
+function simulateReferral(){
+  if(!S||S.refs.length>=REF_NAMES.length)return;
+  const name=REF_NAMES[S.refs.length];
+  S.refs.push({name,at:Date.now()}); S.refEarned+=200; addCoins(200);
+  toast("👥 ¡"+name+" entró con tu código! +200 🪙"); sndCoin(); renderRefs(); renderBiz(); save();
+}
+/* Misiones diarias, logros, eventos y extras 1.0.0 */
+const MISSIONS=[
+ {id:"taps",ic:"👆",name:"Toca la moneda 100 veces",goal:100,reward:150},
+ {id:"collect",ic:"🧺",name:"Recoge la caja 3 veces",goal:3,reward:120},
+ {id:"upgrade",ic:"🔨",name:"Compra 2 mejoras",goal:2,reward:200},
+ {id:"bet",ic:"🎰",name:"Juega 5 veces en Fortuna",goal:5,reward:180},
+ {id:"duel",ic:"⚔️",name:"Gana 1 duelo",goal:1,reward:250},
+ {id:"people",ic:"🤝",name:"Envía monedas o devuelve un préstamo",goal:1,reward:150},
 ];
-
-/* ================= Estado y motor (autoridad: anfitrión o modo solo) ================= */
-let mode = "menu";            // menu | solo | host | guest
-let myId = null;
-let roomCode = "";
-let peer = null;
-let hostConn = null;          // invitado -> anfitrión
-const guestConns = new Map(); // anfitrión: playerId -> conexión
-let state = null;
-let botTimer = null, resolveTimer = null;
-let unreadChat = 0, seenChatCount = 0;
-
-function newPlayer(id, name, isBot) {
-  return {id, name, isBot: !!isBot, connected: true, pos: 0, coins: START_COINS,
-          stars: 0, fragments: 0, shields: 0, charms: 0, color: COLORS[0]};
-}
-function freshState(players) {
-  players.forEach((p, i) => { p.color = COLORS[i % COLORS.length]; });
-  return {phase: "lobby", players, turn: 0, round: 1, dice: null, extraTurn: false,
-          pending: null, winnerId: null, log: [], chat: [], version: 0,
-          gameId: "g" + Math.random().toString(36).slice(2, 10), anim: null, animSeq: 0};
-}
-function logMsg(s, text) { s.log.push(text); if (s.log.length > 40) s.log.shift(); }
-function sysChat(s, text) { s.chat.push({sys: true, text}); if (s.chat.length > 60) s.chat.shift(); }
-function cur(s) { return s.players[s.turn]; }
-function byId(s, id) { return s.players.find(p => p.id === id); }
-
-function gainCoins(s, p, amt, why) {
-  p.coins = Math.max(0, p.coins + amt);
-  logMsg(s, `${p.name} ${amt >= 0 ? "gana" : "pierde"} ${Math.abs(amt)} 🪙 ${why}.`);
-}
-function gainFragment(s, p) {
-  p.fragments++;
-  logMsg(s, `${p.name} consigue un fragmento ✨ (${p.fragments}/3).`);
-  if (p.fragments >= 3) { p.fragments -= 3; gainStar(s, p); }
-}
-function gainStar(s, p) {
-  p.stars++;
-  logMsg(s, `⭐ ¡${p.name} consigue una estrella! Ya tiene ${p.stars}/${STAR_GOAL}.`);
-  if (p.stars >= STAR_GOAL) finishGame(s, p);
-}
-function finishGame(s, winner) {
-  s.phase = "finished"; s.winnerId = winner.id; s.pending = null;
-  logMsg(s, `🏆 ¡${winner.name} gana la partida!`);
-  sysChat(s, `🏆 ¡${winner.name} ha ganado la partida!`);
-}
-function movePlayer(s, p, steps) {
-  const n = TILES.length;
-  const before = p.pos;
-  const dir = steps >= 0 ? 1 : -1;
-  // Recorrido casilla a casilla para animar la ficha en todos los dispositivos.
-  if (s.anim && s.anim.playerId === p.id) {
-    let pos = p.pos;
-    for (let i = 0; i < Math.abs(steps); i++) { pos = ((pos + dir) % n + n) % n; s.anim.path.push(pos); }
-  }
-  p.pos = ((p.pos + steps) % n + n) % n;
-  if (steps > 0 && before + steps >= n) gainCoins(s, p, 6, "al pasar por la salida 🏁");
-}
-function startAnim(s, p, dice) {
-  s.animSeq = (s.animSeq || 0) + 1;
-  s.anim = {seq: s.animSeq, playerId: p.id, dice: dice || null, from: p.pos, path: []};
-}
-
-function makeDecision(s, p, kind, title, text, options) {
-  s.pending = {playerId: p.id, kind, title, text, options};
-  s.phase = "decision";
-}
-
-function resolveTile(s, p, allowMoveTiles) {
-  const tile = TILES[p.pos];
-  switch (tile.t) {
-    case "start": gainCoins(s, p, 8, "en la salida 🏁"); break;
-    case "coins": gainCoins(s, p, tile.amt + p.charms, `en ${tile.name} ${tile.icon}${p.charms ? " (con amuletos 🍀)" : ""}`); break;
-    case "treasure": gainCoins(s, p, tile.amt, "en el tesoro 💎"); break;
-    case "fragment": gainFragment(s, p); break;
-    case "trap":
-      if (p.shields > 0) { p.shields--; logMsg(s, `🛡️ El escudo de ${p.name} lo protege de ${tile.name} ${tile.icon}.`); }
-      else gainCoins(s, p, -Math.min(tile.amt, p.coins), `en ${tile.name} ${tile.icon}`);
-      break;
-    case "shortcut":
-      if (allowMoveTiles) { logMsg(s, `${p.name} toma el atajo ${tile.icon} y avanza ${tile.amt} casillas.`); movePlayer(s, p, tile.amt); resolveTile(s, p, false); }
-      break;
-    case "back":
-      if (allowMoveTiles) { logMsg(s, `🌊 Una ola regresa a ${p.name} ${tile.amt} casillas.`); movePlayer(s, p, -tile.amt); resolveTile(s, p, false); }
-      break;
-    case "shop":
-      makeDecision(s, p, "shop", "⭐ Tienda de estrellas",
-        `Tienes ${p.coins} 🪙, ${p.stars} ⭐ y ${p.fragments} ✨. ¿Qué quieres comprar?`,
-        [{id:"star", label:`Comprar una estrella (${STAR_COST} 🪙)`, desc:"Te acerca a la victoria", cost:STAR_COST, disabled:p.coins < STAR_COST},
-         {id:"fragment", label:`Comprar un fragmento ✨ (${FRAGMENT_COST} 🪙)`, desc:"3 fragmentos forman una estrella", cost:FRAGMENT_COST, disabled:p.coins < FRAGMENT_COST},
-         {id:"leave", label:"Seguir mi camino", desc:"No comprar nada"}]);
-      break;
-    case "market":
-      makeDecision(s, p, "market", "🛒 Mercado de la isla",
-        `Tienes ${p.coins} 🪙, ${p.shields} 🛡️ y ${p.charms} 🍀. ¿Qué quieres comprar?`,
-        [{id:"shield", label:`Comprar un escudo 🛡️ (${SHIELD_COST} 🪙)`, desc:"Te protege de la próxima trampa", cost:SHIELD_COST, disabled:p.coins < SHIELD_COST || p.shields >= 2},
-         {id:"charm", label:`Comprar un amuleto 🍀 (${CHARM_COST} 🪙)`, desc:"+1 moneda en casillas de monedas, para siempre", cost:CHARM_COST, disabled:p.coins < CHARM_COST || p.charms >= 3},
-         {id:"leave", label:"Seguir mi camino", desc:"No comprar nada"}]);
-      break;
-    case "event": {
-      const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
-      const opts = ev.options.map(o => ({...o, disabled: !!(o.cost && p.coins < o.cost)}));
-      makeDecision(s, p, "event:" + ev.id, ev.title, ev.text + ` (Tienes ${p.coins} 🪙)`, opts);
-      break;
-    }
-  }
-}
-
-function applyChoice(s, p, optionId) {
-  const pend = s.pending;
-  const opt = pend.options.find(o => o.id === optionId);
-  if (!opt || opt.disabled) return false;
-  if (opt.cost) p.coins -= opt.cost;
-  const kind = pend.kind;
-  s.pending = null;
-  if (kind === "shop") {
-    if (optionId === "star") { logMsg(s, `${p.name} compra una estrella en la tienda.`); gainStar(s, p); }
-    else if (optionId === "fragment") { logMsg(s, `${p.name} compra un fragmento.`); gainFragment(s, p); }
-    else logMsg(s, `${p.name} sale de la tienda sin comprar.`);
-  } else if (kind === "market") {
-    if (optionId === "shield") { p.shields++; logMsg(s, `${p.name} compra un escudo 🛡️.`); }
-    else if (optionId === "charm") { p.charms++; logMsg(s, `${p.name} compra un amuleto 🍀.`); }
-    else logMsg(s, `${p.name} sale del mercado sin comprar.`);
-  } else if (kind.startsWith("event:")) {
-    const evId = kind.slice(6);
-    const luck = Math.random();
-    if (evId === "cofre") {
-      if (optionId === "abrir") gainCoins(s, p, luck < 0.5 ? 10 : -Math.min(4, p.coins), luck < 0.5 ? "¡el cofre estaba lleno! 🗝️" : "¡el cofre tenía una trampa! 🗝️");
-      else gainCoins(s, p, 5, "vendiendo el cofre 🗝️");
-    } else if (evId === "mercader") {
-      if (optionId === "comprar") gainFragment(s, p); else gainCoins(s, p, 3, "por saludar al mercader 🧙");
-    } else if (evId === "tormenta") {
-      if (optionId === "refugio") logMsg(s, `${p.name} espera la tormenta en la cueva ⛈️.`);
-      else gainCoins(s, p, luck < 0.5 ? 8 : -Math.min(6, p.coins), luck < 0.5 ? "hallando monedas tras la tormenta ⛈️" : "empapado por la tormenta ⛈️");
-    } else if (evId === "fuente") {
-      if (optionId === "beber") { p.shields = Math.min(2, p.shields + 1); logMsg(s, `${p.name} gana un escudo en la fuente mágica ⛲.`); }
-      else gainCoins(s, p, 4, "vendiendo agua mágica ⛲");
-    } else if (evId === "mapa") {
-      if (optionId === "seguir") { logMsg(s, `${p.name} sigue el mapa 🗺️ y avanza 4 casillas.`); startAnim(s, p, null); movePlayer(s, p, 4); resolveTile(s, p, false); if (!s.pending && s.phase !== "finished") s.phase = "resolving"; else if (s.pending) s.phase = "resolving-decision"; }
-      else gainCoins(s, p, 6, "vendiendo el mapa 🗺️");
-    } else if (evId === "fugaz") {
-      if (optionId === "deseo") { if (luck < 0.4) gainFragment(s, p); else logMsg(s, `El deseo de ${p.name} se pierde entre las nubes 🌠.`); }
-      else gainCoins(s, p, 5, "de pura suerte 🌠");
-    }
-  }
-  return true;
-}
-
-function endTurn(s) {
-  if (s.phase === "finished") return;
-  if (s.extraTurn) {
-    s.extraTurn = false; s.phase = "roll";
-    logMsg(s, `🎲 ¡${cur(s).name} sacó un 6 y tira otra vez!`);
-    return;
-  }
-  s.turn = (s.turn + 1) % s.players.length;
-  if (s.turn === 0) {
-    s.round++;
-    if (s.round > MAX_ROUNDS) {
-      const sorted = [...s.players].sort((a, b) => b.stars - a.stars || b.fragments - a.fragments || b.coins - a.coins);
-      logMsg(s, `⏰ Se acabaron las ${MAX_ROUNDS} rondas.`);
-      finishGame(s, sorted[0]);
-      return;
-    }
-    logMsg(s, `— Ronda ${s.round} de ${MAX_ROUNDS} —`);
-  }
-  s.phase = "roll";
-}
-
-/* Acciones que procesa la autoridad. Devuelve true si cambió el estado. */
-function engineAction(s, playerId, action) {
-  const p = byId(s, playerId);
-  if (!p) return false;
-  if (action.type === "start" && s.phase === "lobby" && s.players.length >= 2) {
-    s.phase = "roll"; s.turn = 0;
-    logMsg(s, `🎲 ¡Comienza la partida! Gana quien consiga ${STAR_GOAL} estrellas.`);
-    sysChat(s, "🎲 ¡Comienza la partida! ¡Buena suerte a todos!");
-    return true;
-  }
-  if (action.type === "rematch" && s.phase === "finished") {
-    const players = s.players.map(pl => Object.assign(newPlayer(pl.id, pl.name, pl.isBot),
-      {connected: pl.connected, color: pl.color}));
-    const chat = s.chat;
-    Object.assign(s, freshState(players));
-    s.chat = chat; s.phase = "roll";
-    logMsg(s, "🔁 ¡Revancha! Nueva partida, mismas personas.");
-    sysChat(s, "🔁 ¡Revancha! ¡A por las estrellas!");
-    return true;
-  }
-  if (s.phase === "roll" && action.type === "roll" && cur(s).id === playerId) {
-    const roll = 1 + Math.floor(Math.random() * 6);
-    s.dice = roll; s.extraTurn = roll === 6;
-    startAnim(s, p, roll);
-    logMsg(s, `🎲 ${p.name} tira un ${roll} y avanza.`);
-    movePlayer(s, p, roll);
-    s.phase = "resolving";
-    resolveTile(s, p, true);
-    if (s.phase === "decision") s.phase = "resolving-decision"; // primero se ve el movimiento
-    return true;
-  }
-  if (s.phase === "decision" && action.type === "choose" && s.pending && s.pending.playerId === playerId) {
-    if (applyChoice(s, p, action.optionId)) {
-      if (s.phase === "finished") { /* fin de partida */ }
-      else if (s.phase === "resolving" || s.phase === "resolving-decision") { /* animación del mapa */ }
-      else if (s.pending) s.phase = "decision";
-      else endTurn(s);
-      return true;
-    }
-  }
-  return false;
-}
-
-/* IA sencilla de los bots */
-function botChoice(s, p) {
-  const opts = s.pending.options.filter(o => !o.disabled);
-  const pick = id => opts.find(o => o.id === id);
-  if (s.pending.kind === "shop") {
-    if (pick("star")) return "star";
-    if (pick("fragment") && p.coins >= FRAGMENT_COST + 4) return "fragment";
-    return "leave";
-  }
-  if (s.pending.kind === "market") {
-    if (pick("charm") && p.coins >= CHARM_COST + 8) return "charm";
-    if (pick("shield") && p.shields === 0 && p.coins >= SHIELD_COST + 6) return "shield";
-    return "leave";
-  }
-  // Eventos: un poco de azar con sentido común
-  if (opts.length === 1) return opts[0].id;
-  const risky = opts[0], safe = opts[1];
-  if (p.coins <= 4) return safe.id;
-  return Math.random() < 0.55 ? risky.id : safe.id;
-}
-
-/* ================= Sincronización y turnos automáticos ================= */
-function broadcast() {
-  if (!state) return;
-  state.version++;
-  render();
-  if (mode === "host") {
-    const msg = {type: "state", state};
-    guestConns.forEach(c => { try { c.send(msg); } catch (e) {} });
-  }
-  scheduleAutomation();
-}
-function sendAction(action) {
-  if (mode === "guest") {
-    if (hostConn && hostConn.open) hostConn.send({type: "action", action});
-    return;
-  }
-  // solo o anfitrión: aplicar localmente
-  if (engineAction(state, myId, action)) broadcast();
-}
-function hostApply(playerId, action) {
-  if (engineAction(state, playerId, action)) broadcast();
-}
-function scheduleAutomation() {
-  if (mode === "guest" || !state) return;
-  clearTimeout(botTimer); clearTimeout(resolveTimer);
-  if (state.phase === "resolving" || state.phase === "resolving-decision") {
-    const toDecision = state.phase === "resolving-decision";
-    const steps = state.anim ? state.anim.path.length : 0;
-    const diceMs = state.anim && state.anim.dice ? DICE_MS : 150;
-    resolveTimer = setTimeout(() => {
-      if (state.phase !== "resolving" && state.phase !== "resolving-decision") return;
-      if (toDecision && state.pending) state.phase = "decision";
-      else endTurn(state);
-      broadcast();
-    }, diceMs + steps * STEP_MS + 420);
-    return;
-  }
-  if (state.phase === "roll" && cur(state).isBot) {
-    const id = cur(state).id;
-    botTimer = setTimeout(() => hostApply(id, {type: "roll"}), REDUCED_MOTION ? 350 : 1500);
-  } else if (state.phase === "decision" && state.pending) {
-    const p = byId(state, state.pending.playerId);
-    if (p && p.isBot) botTimer = setTimeout(() => hostApply(p.id, {type: "choose", optionId: botChoice(state, p)}), REDUCED_MOTION ? 350 : 1600);
-  }
-}
-
-/* ================= Chat ================= */
-function addChatLocal(msg) {
-  if (!state) return;
-  state.chat.push(msg);
-  if (state.chat.length > 60) state.chat.shift();
-  renderChat();
-}
-function sendChat(text) {
-  text = text.trim().slice(0, 200);
-  if (!text || !state) return;
-  if (mode === "guest") { if (hostConn && hostConn.open) hostConn.send({type: "chat", text}); return; }
-  const me = byId(state, myId);
-  const msg = {name: me ? me.name : "Yo", color: me ? me.color : "#333", text};
-  addChatLocal(msg);
-  if (mode === "host") guestConns.forEach(c => { try { c.send({type: "chat", msg}); } catch (e) {} });
-  if (mode === "solo" && Math.random() < 0.6) {
-    const bots = state.players.filter(p => p.isBot);
-    const bot = bots[Math.floor(Math.random() * bots.length)];
-    setTimeout(() => addChatLocal({name: bot.name, color: bot.color,
-      text: BOT_LINES[Math.floor(Math.random() * BOT_LINES.length)]}), 900);
-  }
-}
-function hostChat(playerId, text) {
-  const p = byId(state, playerId);
-  if (!p) return;
-  const msg = {name: p.name, color: p.color, text: String(text).slice(0, 200)};
-  addChatLocal(msg);
-  guestConns.forEach(c => { try { c.send({type: "chat", msg}); } catch (e) {} });
-}
-
-/* ================= PeerJS: crear / unirse a sala ================= */
-const PEER_PREFIX = "isla-estrellas-";
-function makeCode() {
-  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  let code = "";
-  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-  return code;
-}
-function peerAvailable() { return typeof Peer !== "undefined"; }
-function myName() {
-  const n = $("input-name").value.trim().slice(0, 16);
-  if (n) localStorage.setItem("isla-nombre", n);
-  return n || "Jugador";
-}
-function setHomeError(text) { $("home-error").textContent = text || ""; }
-
-function createRoom() {
-  if (!peerAvailable()) { setHomeError("No se pudo cargar el sistema multiplayer. Revisa tu internet e inténtalo de nuevo."); return; }
-  setHomeError("");
-  $("btn-create").disabled = true;
-  roomCode = makeCode();
-  peer = new Peer(PEER_PREFIX + roomCode.toLowerCase());
-  peer.on("open", () => {
-    mode = "host"; myId = "p1";
-    state = freshState([newPlayer(myId, myName(), false)]);
-    showLobby(); broadcast();
-    toast("Sala creada. Comparte el código 🎉");
-  });
-  peer.on("connection", conn => {
-    conn.on("open", () => {
-      const name = String((conn.metadata && conn.metadata.name) || "Invitado").slice(0, 16);
-      if (!state || state.phase !== "lobby") { conn.send({type:"error", text:"La partida ya empezó. Pide que te inviten a una sala nueva."}); setTimeout(() => conn.close(), 400); return; }
-      if (state.players.length >= 4) { conn.send({type:"error", text:"La sala ya está llena (4 jugadores)."}); setTimeout(() => conn.close(), 400); return; }
-      const id = "p" + Math.random().toString(36).slice(2, 8);
-      const player = newPlayer(id, name, false);
-      player.color = COLORS[state.players.length % COLORS.length];
-      state.players.push(player);
-      guestConns.set(id, conn);
-      conn.send({type: "welcome", playerId: id, code: roomCode});
-      sysChat(state, `👋 ${name} se unió a la sala.`);
-      logMsg(state, `👋 ${name} se unió a la sala.`);
-      broadcast();
-      conn.on("data", data => {
-        if (!data) return;
-        if (data.type === "action") hostApply(id, data.action);
-        else if (data.type === "chat") hostChat(id, data.text);
-      });
-      conn.on("close", () => handleGuestLeave(id));
-      conn.on("error", () => handleGuestLeave(id));
-    });
-  });
-  peer.on("error", err => {
-    $("btn-create").disabled = false;
-    if (err.type === "unavailable-id") { createRoom(); return; } // código ocupado: probar otro
-    if (mode !== "host") setHomeError("No se pudo crear la sala. Revisa tu internet e inténtalo de nuevo.");
+function renderMissions(){
+  if(!S)return; ensureMissions();
+  $("streakTxt").textContent=S.streak&&S.streak.count>1?("· 🔥 racha de "+S.streak.count+" días"):"";
+  $("missions").innerHTML=MISSIONS.map(m=>{
+    const prog=Math.min(m.goal,S.missions.prog[m.id]||0),done=prog>=m.goal,claimed=!!S.missions.claimed[m.id];
+    return `<div class="mission"><div style="font-size:30px">${m.ic}</div><div class="info"><b>${m.name}</b><br><span class="mut">${prog}/${m.goal} · premio 🪙 ${m.reward}</span></div>`+
+      (claimed?'<span class="mut">✅ Cobrada</span>':done?`<button data-mission="${m.id}">Cobrar 🪙 ${m.reward}</button>`:'<span class="mut">En curso…</span>')+"</div>";
+  }).join("");
+  document.querySelectorAll("[data-mission]").forEach(b=>b.onclick=()=>{
+    const m=MISSIONS.find(x=>x.id===b.dataset.mission);
+    if(!m||S.missions.claimed[m.id]||(S.missions.prog[m.id]||0)<m.goal)return;
+    S.missions.claimed[m.id]=true; addCoins(m.reward); sndWin(); coinRain(10);
+    toast("🎯 Misión cumplida: +"+m.reward+" monedas"); renderMissions(); renderBiz(); save();
   });
 }
-function handleGuestLeave(id) {
-  if (!state || !guestConns.has(id)) return;
-  guestConns.delete(id);
-  const p = byId(state, id);
-  if (!p) return;
-  if (state.phase === "lobby") {
-    state.players = state.players.filter(pl => pl.id !== id);
-    state.players.forEach((pl, i) => pl.color = COLORS[i % COLORS.length]);
-    sysChat(state, `👋 ${p.name} salió de la sala.`);
-  } else {
-    p.connected = false; p.isBot = true; // un bot toma su lugar para que la partida siga
-    sysChat(state, `📴 ${p.name} se desconectó. Un bot jugará en su lugar.`);
-    logMsg(state, `📴 ${p.name} se desconectó; un bot toma su lugar.`);
-  }
-  broadcast();
+const ACHIEVEMENTS=[
+ {id:"tap500",ic:"👆",name:"Dedo de oro",desc:"500 toques",goal:500,reward:300,get:()=>S.taps||0},
+ {id:"earn10k",ic:"💰",name:"Primeros 10.000",desc:"Gana 10.000 monedas en total",goal:10000,reward:500,get:()=>S.totalEarned||0},
+ {id:"biz5",ic:"🏙️",name:"Negocio serio",desc:"Alcanza el nivel 5",goal:5,reward:600,get:()=>bizLevel()},
+ {id:"duel5",ic:"⚔️",name:"Pesadilla de Don Fortuna",desc:"Gana 5 duelos",goal:5,reward:500,get:()=>S.duelWins||0},
+ {id:"bingo1",ic:"🎱",name:"¡Bingo!",desc:"Gana un duelo de bingo",goal:1,reward:300,get:()=>S.bingoWins||0},
+ {id:"tourney1",ic:"🏆",name:"Campeón relámpago",desc:"Gana un torneo",goal:1,reward:800,get:()=>S.tourneyWins||0},
+ {id:"refs3",ic:"👥",name:"Buen anfitrión",desc:"3 referidos",goal:3,reward:400,get:()=>(S.refs||[]).length},
+ {id:"repay3",ic:"⭐",name:"Palabra de honor",desc:"Devuelve 3 préstamos",goal:3,reward:400,get:()=>S.loansRepaid||0},
+];
+function renderAchievements(){
+  if(!S)return; if(!S.achClaimed)S.achClaimed={};
+  $("achievements").innerHTML=ACHIEVEMENTS.map(a=>{
+    const v=Math.min(a.goal,a.get()),done=v>=a.goal,claimed=!!S.achClaimed[a.id];
+    return `<div class="${done?"got":""}"><div class="ic">${a.ic}</div><b>${a.name}</b><br><span class="mut">${a.desc}<br>${fmt(v)}/${fmt(a.goal)}</span><br>`+
+      (claimed?'<span class="mut">✅</span>':done?`<button data-ach="${a.id}">Cobrar 🪙 ${a.reward}</button>`:'<span class="mut">🔒</span>')+"</div>";
+  }).join("");
+  document.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>{
+    const a=ACHIEVEMENTS.find(x=>x.id===b.dataset.ach);
+    if(!a||S.achClaimed[a.id]||a.get()<a.goal)return;
+    S.achClaimed[a.id]=true; addCoins(a.reward); sndWin(); coinRain(14); vibrate(60);
+    toast("🏅 Logro "+a.name+": +"+a.reward+" monedas"); renderAchievements(); save();
+  });
 }
-function joinRoom(code) {
-  if (!peerAvailable()) { setHomeError("No se pudo cargar el sistema multiplayer. Revisa tu internet e inténtalo de nuevo."); return; }
-  code = code.trim().toUpperCase();
-  if (code.length !== 6) { setHomeError("El código debe tener 6 caracteres."); return; }
-  setHomeError("");
-  $("btn-join").disabled = true;
-  roomCode = code;
-  peer = new Peer();
-  peer.on("open", () => {
-    hostConn = peer.connect(PEER_PREFIX + code.toLowerCase(), {metadata: {name: myName()}, reliable: true});
-    const timeout = setTimeout(() => {
-      if (mode !== "guest") { setHomeError("No se encontró esa sala. Revisa el código y que el anfitrión tenga la sala abierta."); $("btn-join").disabled = false; }
-    }, 12000);
-    hostConn.on("data", data => {
-      if (!data) return;
-      if (data.type === "welcome") {
-        clearTimeout(timeout);
-        mode = "guest"; myId = data.playerId; roomCode = data.code || code;
-        toast("¡Te uniste a la sala! 🎉");
-      } else if (data.type === "state") {
-        state = data.state;
-        if (state.phase === "lobby") showLobby(); else showGame();
-        render();
-      } else if (data.type === "chat") {
-        addChatLocal(data.msg);
-      } else if (data.type === "error") {
-        setHomeError(data.text); $("btn-join").disabled = false;
+function showEvent(html){
+  const b=$("eventBanner"); b.innerHTML=html; b.classList.remove("hidden");
+  clearTimeout(b._t); b._t=setTimeout(()=>b.classList.add("hidden"),9000);
+}
+function randomEvent(){
+  if(!S)return;
+  const roll=Math.random();
+  if(roll<.3){
+    const amt=Math.round(60+prodPerSec()*45+Math.random()*80);
+    addCoins(amt); showEvent("🌟 <b>¡Cliente VIP!</b> Entró, compró de todo y dejó 🪙 <b>"+fmt(amt)+"</b> extra.");
+    sndWin(); coinRain(10);
+  }else if(roll<.55){
+    S.energy=energyMax();
+    showEvent("🍀 <b>Día de suerte:</b> energía recargada al máximo. ¡A tocar esa moneda!");
+    sndCoin(); renderBiz();
+  }else if(roll<.75){
+    if((S.safe||0)>0){
+      showEvent("🦹 <b>Intentaron robarte…</b> pero tu caja fuerte guardaba 🔐 <b>"+fmt(S.safe)+"</b> a salvo. ¡Bien hecho!");
+      sndCoin();
+    }else{
+      const lose=Math.min(60,Math.floor(S.coins*.03));
+      if(lose>0){S.coins-=lose;showEvent("🦹 <b>Un ladrón se llevó 🪙 "+fmt(lose)+"</b> de la caja. Guarda en la caja fuerte para protegerte.");sndLose();renderCoins();}
+      else showEvent("🦹 Pasó un ladrón, pero no había nada que llevarse. 😅");
+    }
+  }else if(roll<.9){
+    const amt=Math.round(40+Math.random()*60);
+    addCoins(amt); showEvent("📣 <b>Buena fama:</b> un vecino recomendó tu negocio y ganaste 🪙 <b>"+fmt(amt)+"</b>.");
+    sndCoin();
+  }else{
+    const fine=Math.min(80,Math.floor(S.coins*.02));
+    if(fine>0&&S.coins>500){S.coins-=fine;showEvent("🧾 <b>Inspección sorpresa:</b> multa pequeña de 🪙 <b>"+fmt(fine)+"</b>. Todo en orden, a seguir.");renderCoins();}
+    else showEvent("🧾 <b>Inspección sorpresa:</b> todo en orden. ¡Negocio ejemplar! ✅");
+  }
+  save();
+}
+/* Bingo contra Don Fortuna */
+let bingoBusy=false;
+function bingoCard(){
+  const nums=new Set(); while(nums.size<8)nums.add(1+Math.floor(Math.random()*30));
+  const arr=[...nums]; arr.splice(4,0,0); return arr;
+}
+function renderBingoCard(elId,card,drawn){
+  $(elId).innerHTML=card.map(n=>n===0?'<div class="free">⭐</div>':`<div class="${drawn.has(n)?"hit":""}">${n}</div>`).join("");
+}
+function bingoLine(card,drawn){
+  const hit=i=>card[i]===0||drawn.has(card[i]);
+  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  return lines.some(l=>l.every(hit));
+}
+$("bingoBtn").onclick=()=>{
+  if(bingoBusy)return;
+  if(S.coins<100){toast("La entrada al bingo cuesta 100 monedas 😅");return;}
+  S.coins-=100; S.totalBet+=100; renderCoins(); save();
+  bingoBusy=true; $("bingoBtn").disabled=true;
+  const me=bingoCard(),bot=bingoCard(),drawn=new Set(),pool=Array.from({length:30},(_,i)=>i+1);
+  renderBingoCard("bingoMe",me,drawn); renderBingoCard("bingoBot",bot,drawn);
+  $("bingoResult").textContent="🎱 ¡Empieza el bingo!"; $("bingoResult").className="result";
+  chatMsg("🎱 ¿Bingo contra mí? Esto va a doler…","bot");
+  const iv=setInterval(()=>{
+    if(!pool.length){clearInterval(iv);bingoBusy=false;$("bingoBtn").disabled=false;return;}
+    const n=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+    drawn.add(n); beep(500+n*12,.09,"triangle");
+    renderBingoCard("bingoMe",me,drawn); renderBingoCard("bingoBot",bot,drawn);
+    $("bingoResult").textContent="🎱 Bola: "+n;
+    const meWin=bingoLine(me,drawn),botWin=bingoLine(bot,drawn);
+    if(meWin||botWin){
+      clearInterval(iv); bingoBusy=false; $("bingoBtn").disabled=false;
+      if(meWin&&!botWin){
+        S.bingoWins=(S.bingoWins||0)+1; missionProg("duel"); addCoins(200); S.totalWon+=200;
+        $("bingoResult").textContent="🎉 ¡BINGO! Línea completa: ganas 200 🪙"; $("bingoResult").className="result win";
+        chatMsg("😱 ¡Bingo tuyo! Esa bola me traicionó.","bot"); sndWin(); coinRain(14); vibrate(70);
+      }else if(botWin&&!meWin){
+        $("bingoResult").textContent="🤖 Don Fortuna completó línea primero. La revancha te espera."; $("bingoResult").className="result lose";
+        chatMsg("🏆 ¡BINGO! Don Fortuna no perdona.","bot"); sndLose();
+      }else{
+        addCoins(100); $("bingoResult").textContent="🤝 ¡Línea a la vez! Te devuelvo la entrada."; $("bingoResult").className="result"; sndCoin();
       }
-    });
-    hostConn.on("close", () => {
-      if (mode === "guest") {
-        toast("📴 Se perdió la conexión con el anfitrión.");
-        sysChat(state || {chat: []}, "📴 Se perdió la conexión con el anfitrión.");
-        if (state) renderChat();
-      }
-    });
-    hostConn.on("error", () => {
-      if (mode !== "guest") { setHomeError("No se pudo conectar con la sala. Revisa el código e inténtalo de nuevo."); $("btn-join").disabled = false; }
-    });
-  });
-  peer.on("error", err => {
-    if (mode !== "guest") {
-      setHomeError(err.type === "peer-unavailable"
-        ? "No se encontró esa sala. Revisa el código y que el anfitrión tenga la sala abierta."
-        : "Hubo un problema de conexión. Inténtalo de nuevo.");
-      $("btn-join").disabled = false;
+      renderBiz(); renderAchievements(); save();
     }
-  });
-}
-function startSolo() {
-  const bots = parseInt($("select-bots").value, 10);
-  mode = "solo"; myId = "p1"; roomCode = "";
-  const players = [newPlayer(myId, myName(), false)];
-  for (let i = 0; i < bots; i++) players.push(newPlayer("bot" + (i + 1), BOT_NAMES[i], true));
-  state = freshState(players);
-  engineAction(state, myId, {type: "start"});
-  showGame(); broadcast();
-}
-function leaveAll() {
-  try { if (peer) peer.destroy(); } catch (e) {}
-  location.href = location.pathname;
-}
-
-/* ================= Sonidos (WebAudio, sin archivos) ================= */
-let audioCtx = null;
-let soundOn = localStorage.getItem("isla-sonido") !== "off";
-function ensureAudio() {
-  if (!soundOn) return null;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    return audioCtx;
-  } catch (e) { return null; }
-}
-function tone(freq, at, dur, type, vol) {
-  const ctx = ensureAudio(); if (!ctx) return;
-  const t = ctx.currentTime + at;
-  const osc = ctx.createOscillator(), gain = ctx.createGain();
-  osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, t);
-  gain.gain.setValueAtTime(vol || 0.12, t);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(t); osc.stop(t + dur + 0.02);
-}
-const SFX = {
-  dice() { [0, .12, .24, .38].forEach((at, i) => tone(220 + i * 90, at, .09, "square", .05)); },
-  step() { tone(520, 0, .07, "triangle", .06); },
-  coin() { tone(988, 0, .12, "sine", .1); tone(1319, .09, .18, "sine", .1); },
-  star() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .11, .28, "triangle", .12)); },
-  bad() { tone(220, 0, .25, "sawtooth", .05); tone(165, .16, .32, "sawtooth", .05); },
-  win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .16, .4, "triangle", .13)); },
-  click() { tone(660, 0, .06, "triangle", .05); }
+  },850);
 };
-function refreshSoundButtons() {
-  const label = soundOn ? "🔊 Sonido: sí" : "🔇 Sonido: no";
-  if ($("btn-sound")) $("btn-sound").textContent = label;
-  if ($("btn-sound-game")) $("btn-sound-game").textContent = soundOn ? "🔊" : "🔇";
-}
-function toggleSound() {
-  soundOn = !soundOn;
-  localStorage.setItem("isla-sonido", soundOn ? "on" : "off");
-  refreshSoundButtons();
-  if (soundOn) SFX.coin(); else toast("Sonido silenciado 🔇");
-}
-
-/* ================= Récords de este dispositivo =================
-   Hoy se guardan en localStorage. Cuando conectemos el backend
-   del ranking público global, StatsStore es el único punto a
-   cambiar: recordGame() enviará el resultado al servidor y
-   load() podrá fusionar los récords globales con los locales. */
-const StatsStore = {
-  key: "isla-stats-v2",
-  load() {
-    try {
-      const d = JSON.parse(localStorage.getItem(this.key) || "{}");
-      return {games: d.games || 0, wins: d.wins || {}, players: d.players || [], recorded: d.recorded || []};
-    } catch (e) { return {games: 0, wins: {}, players: [], recorded: []}; }
-  },
-  save(d) { try { localStorage.setItem(this.key, JSON.stringify(d)); } catch (e) {} },
-  recordGame(s) {
-    if (!s || s.phase !== "finished" || !s.gameId) return;
-    const d = this.load();
-    if (d.recorded.includes(s.gameId)) return;
-    d.recorded.push(s.gameId); d.recorded = d.recorded.slice(-60);
-    d.games++;
-    s.players.filter(p => !p.isBot).forEach(p => { if (!d.players.includes(p.name)) d.players.push(p.name); });
-    const w = s.players.find(p => p.id === s.winnerId);
-    if (w) d.wins[w.name] = (d.wins[w.name] || 0) + 1;
-    this.save(d);
-    renderFame();
+/* Torneo relámpago: 3 rivales, Don Fortuna en la final */
+let tourneyBusy=false;
+$("tourneyBtn").onclick=()=>{
+  if(tourneyBusy)return;
+  if(S.coins<100){toast("La entrada al torneo cuesta 100 monedas 😅");return;}
+  S.coins-=100; S.totalBet+=100; renderCoins(); save();
+  tourneyBusy=true; $("tourneyBtn").disabled=true;
+  const rivals=[["Prima Yami 💃",.46],["Vecino Pedro 🧔",.5],["Don Fortuna 🤖",.54]];
+  let round=0,meBal=300,botBal=300,prize=0;
+  const res=$("tourneyResult");
+  function nextRound(){
+    if(round>=rivals.length){
+      tourneyBusy=false; $("tourneyBtn").disabled=false;
+      S.tourneyWins=(S.tourneyWins||0)+1; missionProg("duel");
+      const total=prize+200; addCoins(total); S.totalWon+=total;
+      res.textContent="🏆 ¡CAMPEÓN del torneo! Premio total: "+fmt(total)+" 🪙"; res.className="result win";
+      chatMsg("🏆 Me ganaste el torneo… esto no queda así.","bot"); sndWin(); coinRain(16); vibrate(90);
+      renderBiz(); renderAchievements(); save(); return;
+    }
+    meBal=300; botBal=300;
+    res.textContent="🏆 Ronda "+(round+1)+" contra "+rivals[round][0]+" · Tú "+meBal+" vs "+botBal; res.className="result";
+    setTimeout(playRound,1100);
   }
+  function playRound(){
+    const bet=Math.min(100,meBal,botBal);
+    const myColor=Math.random()<.5?"red":"black";
+    const result=Math.floor(Math.random()*13),col=numColor(result);
+    if(col===myColor){meBal+=bet;botBal-=bet;}
+    else if(col!=="green"){botBal+=bet;meBal-=bet;}
+    beep(col===myColor?950:300,.14,"triangle");
+    res.textContent="🏆 "+rivals[round][0]+" · salió "+result+" "+(col==="red"?"🔴":col==="black"?"⚫":"🟢")+" · Tú "+meBal+" vs "+botBal;
+    if(botBal<=0){
+      prize+=75; round++;
+      res.textContent="✅ ¡Ronda ganada! Premio acumulado: "+fmt(prize)+" 🪙";
+      sndWin(); setTimeout(nextRound,1300);
+    }else if(meBal<=0){
+      tourneyBusy=false; $("tourneyBtn").disabled=false;
+      if(prize>0)addCoins(prize);
+      res.textContent="😅 "+rivals[round][0]+" te eliminó en la ronda "+(round+1)+(prize?". Te llevas "+fmt(prize)+" 🪙 de premio.":".");
+      res.className="result lose"; sndLose(); renderBiz(); save();
+    }else setTimeout(playRound,1050);
+  }
+  nextRound();
 };
-function renderFame() {
-  const list = $("fame-list"), counter = $("stats-counter");
-  if (!list) return;
-  const d = StatsStore.load();
-  counter.textContent = d.games
-    ? `🎲 ${d.games} partida${d.games === 1 ? "" : "s"} jugada${d.games === 1 ? "" : "s"} · 👥 ${d.players.length} jugador${d.players.length === 1 ? "" : "es"} ha${d.players.length === 1 ? "" : "n"} jugado en este dispositivo`
-    : "Todavía no hay partidas registradas en este dispositivo. ¡La primera victoria puede ser tuya!";
-  const rows = Object.entries(d.wins).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  list.innerHTML = rows.length
-    ? rows.map(([name, wins], i) => `<li>${["🥇","🥈","🥉"][i] || "⭐"} <b>${esc(name)}</b> — ${wins} victoria${wins === 1 ? "" : "s"}</li>`).join("")
-    : "<li>Sin victorias todavía… 🏝️</li>";
+/* Modal: tutorial, novedades, ajustes */
+function openModal(html){$("modalBox").innerHTML=html+'<div style="height:14px"></div><button class="bigbtn gold" id="modalClose">Cerrar</button>';$("modal").classList.remove("hidden");$("modalClose").onclick=()=>$("modal").classList.add("hidden");}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")$("modal").classList.add("hidden");});
+$("tutorialBtn").onclick=()=>openModal(`<h2>📜 Cómo jugar</h2>
+<p><b>El bucle:</b> toca la moneda para ganar, tu negocio produce en segundo plano, y tú decides si reinviertes en mejoras o tientas a la fortuna. Esa decisión es el juego. 😏</p>
+<p>👆 <b>Tocar:</b> combos y críticos x5. La energía se recarga sola.<br>
+🏪 <b>Negocio:</b> recoge la caja y compra mejoras; tu local crece de nivel y se ve en la escena.<br>
+🎰 <b>Fortuna:</b> tragaperras y ruleta con monedas del juego, sin valor real.<br>
+🎟️ <b>Lotería:</b> 3 números, premio acumulado.<br>
+⚔️ <b>Duelos:</b> Don Fortuna a la ruleta, bingo y torneo relámpago.<br>
+🤝 <b>Gente:</b> envía monedas, pide préstamos a otros jugadores y cuida tu reputación. Tu código de referido da 1.000 monedas a quien entre con él y 200 para ti.<br>
+🔐 <b>Caja fuerte:</b> guarda lo que no quieras arriesgar; escribe la cantidad o usa los botones rápidos.<br>
+🎯 <b>Misiones y logros:</b> premios diarios y racha por entrar cada día.</p>
+<p class="mut">En esta versión los otros jugadores, referidos y préstamos son simulados en tu dispositivo. Con servidor serán familiares de verdad, con lotería diaria sincronizada.</p>`);
+$("newsBtn").onclick=()=>openModal(`<h2>✨ Novedades</h2>
+<p><b>Versión 1.0.0</b><br>
+🎯 Misiones diarias, racha de días y logros con premios.<br>
+🏪 Tu negocio se ve crecer: letrero con tu nombre, clientes y etapas.<br>
+🎱 Duelo de bingo y 🏆 torneo relámpago contra Don Fortuna y la familia.<br>
+🌟 Eventos sorpresa: cliente VIP, día de suerte, inspección y ladrones.<br>
+🔐 Caja fuerte con cantidad a escribir o botones rápidos (100/500/1.000/5.000/todo).<br>
+🎲 Intro suavizada, sin mareos. 📜 Tutorial y ⚙️ ajustes de sonido, vibración y animaciones.<br>
+📱 Instalable como app y jugable sin conexión.</p>
+<p><b>Prototipo 0.2</b><br>👆 Tocar genera monedas con combos y energía · 🌑 fondo negro · 🤝 envíos y préstamos entre jugadores · 🔐 caja fuerte · 🐢 negocio más lento · ⚔️ Don Fortuna con más pique.</p>
+<p><b>Prototipo 0.1</b><br>🏪 Negocio idle, código de referido 1.000/500, tragaperras, ruleta, lotería y primer duelo contra Don Fortuna.</p>
+<p class="mut">Creado por Rafael · Desarrollado con Miki<br>Monedas del juego, sin valor real.</p>`);
+function renderSettings(){
+  if(!S.settings)S.settings={vibrate:true,reduced:false};
+  openModal(`<h2>⚙️ Ajustes</h2>
+  <div class="toggle-row"><span>🔊 Sonido</span><button id="setSound">${S.sound?"Activado":"Silencio"}</button></div>
+  <div class="toggle-row"><span>📳 Vibración</span><button id="setVibrate">${S.settings.vibrate?"Activada":"Apagada"}</button></div>
+  <div class="toggle-row"><span>🐢 Animaciones reducidas</span><button id="setReduced">${S.settings.reduced?"Activadas":"Apagadas"}</button></div>
+  <p class="mut">Versión 1.0.0 · Creado por Rafael · Desarrollado con Miki</p>`);
+  $("setSound").onclick=()=>{S.sound=!S.sound;$("soundBtn").textContent=S.sound?"🔊":"🔇";save();renderSettings();};
+  $("setVibrate").onclick=()=>{S.settings.vibrate=!S.settings.vibrate;save();renderSettings();if(S.settings.vibrate)vibrate(40);};
+  $("setReduced").onclick=()=>{S.settings.reduced=!S.settings.reduced;document.body.classList.toggle("reduced",S.settings.reduced);save();renderSettings();};
 }
-
-/* ================= Animación de dado y ficha ================= */
-const displayPos = {};       // playerId -> casilla mostrada durante la animación
-let lastAnimSeq = 0, animating = false, confettiFor = null, lastGameId = null;
-const DICE_ROT = {1:[0,0], 2:[-90,0], 3:[0,-90], 4:[0,90], 5:[90,0], 6:[0,180]};
-let diceSpins = 0;
-function setDiceFace(value, animate) {
-  const cube = $("dice-cube");
-  if (!cube) return;
-  if (!value) { cube.style.transform = "rotateX(-18deg) rotateY(24deg)"; return; }
-  const [rx, ry] = DICE_ROT[value];
-  if (animate && !REDUCED_MOTION) {
-    diceSpins++;
-    cube.style.transform = `rotateX(${rx + 720 * diceSpins}deg) rotateY(${ry + 1080 * diceSpins}deg)`;
-  } else {
-    cube.style.transition = "none";
-    cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-    requestAnimationFrame(() => cube.style.transition = "");
+$("settingsBtn").onclick=renderSettings;
+function dailyStreak(){
+  if(!S.streak)S.streak={day:"",count:0};
+  const today=todayKey();
+  if(S.streak.day===today)return;
+  const y=new Date(Date.now()-86400000);
+  const yKey=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+  S.streak.count=(S.streak.day===yKey)?(S.streak.count||0)+1:1;
+  S.streak.day=today;
+  const reward=Math.min(500,100*S.streak.count);
+  addCoins(reward);
+  setTimeout(()=>toast("🔥 Día "+S.streak.count+" de racha: +"+reward+" monedas por volver"),1200);
+  save();
+}
+/* Pestañas */
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));
+  if(b.dataset.tab==="refs"){renderRefs();renderPeople();renderAchievements();}
+  if(b.dataset.tab==="biz"){renderMissions();}
+  if(b.dataset.tab==="biz")renderBiz();
+  beep(650,.06);
+});
+$("soundBtn").onclick=()=>{if(!S)return;S.sound=!S.sound;$("soundBtn").textContent=S.sound?"🔊":"🔇";save();if(S.sound)sndCoin();};
+$("resetBtn").onclick=()=>{if(confirm("¿Reiniciar la partida desde cero?")){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(OLD_SAVE_KEY);location.reload();}};
+/* Reloj del juego */
+let lastTick=Date.now(),refTimer=0,eventTimer=0;
+setInterval(()=>{
+  if(!S||$("game").classList.contains("hidden"))return;
+  const now=Date.now(),dt=(now-lastTick)/1000; lastTick=now;
+  S.vault=Math.min(vaultCap(),S.vault+prodPerSec()*dt);
+  if(S.energy<energyMax()){S.energy=Math.min(energyMax(),S.energy+dt*1.2);
+    $("energyTxt").textContent=Math.floor(S.energy)+"/"+energyMax();
+    $("energyBar").style.width=Math.min(100,S.energy/energyMax()*100)+"%";
+    $("tapBtn").classList.toggle("tired",S.energy<1);}
+  let debtChanged=false;
+  for(const d of S.debts){if(!d.overdue&&Date.now()>d.due){d.overdue=true;S.reputation=Math.max(1,S.reputation-0.7);addHistory("⏰ Préstamo vencido con "+d.fromName+": debes "+fmt(d.owe)+" 🪙");toast("⏰ ¡Préstamo vencido con "+d.fromName+"! Tu reputación bajó.");debtChanged=true;}}
+  if(debtChanged){renderPeople();save();}
+  $("vault").textContent=fmt(S.vault);
+  $("vaultBar").style.width=Math.min(100,S.vault/vaultCap()*100)+"%";
+  const left=Math.max(0,S.nextDraw-now);
+  $("lottoTimer").textContent=Math.floor(left/60000)+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");
+  if(left<=0)runDraw();
+  refTimer+=dt;
+  if(refTimer>50&&Math.random()<.5){refTimer=0;simulateReferral();}
+  eventTimer+=dt;
+  if(eventTimer>75&&Math.random()<.6){eventTimer=0;randomEvent();}
+  if(Math.floor(now/5000)!==Math.floor((now-dt*1000)/5000))save();
+},250);
+/* Arranque */
+function enterGame(){
+  $("startScreen").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("tabs").classList.remove("hidden");
+  $("playerLine").textContent="Versión 1.0.0 · "+S.name;
+  $("soundBtn").textContent=S.sound?"🔊":"🔇";
+  renderCoins(); renderBiz(); renderLotto(); renderRefs(); renderPeople(); renderDuel(); renderMissions(); renderAchievements(); dailyStreak();
+  if(S.settings&&S.settings.reduced)document.body.classList.add("reduced");
+  if(!$("chat").children.length){chatMsg("⚔️ Sala creada. Don Fortuna ya está dentro.","sys");chatMsg("😏 Así que tú eres "+S.name+"… trae monedas, que hoy pierdes.","bot");}
+}
+$("startBtn").onclick=()=>{
+  const name=$("nameInput").value.trim()||"Jugador";
+  const ref=$("refInput").value.trim().toUpperCase();
+  S=defaultState(name,ref); save(); enterGame(); sndWin(); coinRain(12);
+  toast(ref?("🎁 Entraste con código"+(ref==="RAFAEL"?" del creador 👑":"")+": 1.000 monedas"):"Abriste con 500 monedas. Con código habrían sido 1.000 😉");
+};
+$("introBtn").onclick=()=>{$("intro").classList.add("hide");beep(880,.15,"triangle");};
+setTimeout(()=>$("intro").classList.add("hide"),6000);
+(function init(){
+  let saved=load();
+  let migrated=false;
+  if(!saved){ try{const old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)); if(old&&old.name){saved=migrate(old);migrated=true;}}catch(e){} }
+  if(saved&&saved.name){
+    S=Object.assign(defaultState(saved.name,saved.refUsed||""),saved);
+    if(!S.contacts)S.contacts=JSON.parse(JSON.stringify(CONTACTS));
+    if(S.energy===undefined)S.energy=energyMax();
+    if(migrated){save();setTimeout(()=>toast("✨ Partida de la 0.1 migrada a la 0.2: fondo negro, toque para ganar y préstamos entre jugadores"),900);}
+    const awaySec=Math.min(7200,(Date.now()-(S.lastSeen||Date.now()))/1000);
+    const earned=Math.floor(Math.min(vaultCap(),prodPerSec()*awaySec));
+    if(earned>0)S.vault=Math.min(vaultCap(),S.vault+earned);
+    if(S.nextDraw<Date.now())S.nextDraw=Date.now()+120000;
+    enterGame();
+    if(awaySec>120&&earned>0)setTimeout(()=>toast("🌙 Mientras no estabas, tu negocio produjo 🪙 "+fmt(earned)+" en la caja"),700);
   }
-}
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-async function playAnim(anim) {
-  if (!anim || anim.seq <= lastAnimSeq) return;
-  lastAnimSeq = anim.seq;
-  animating = true;
-  const board = $("board");
-  displayPos[anim.playerId] = anim.from;
-  renderTokens();
-  if (anim.dice) { SFX.dice(); setDiceFace(anim.dice, true); await sleep(DICE_MS); }
-  if (board && !REDUCED_MOTION) board.classList.add("zoom");
-  for (const pos of anim.path) {
-    displayPos[anim.playerId] = pos;
-    renderTokens(pos, anim.playerId);
-    SFX.step();
-    await sleep(STEP_MS);
-  }
-  const dest = anim.path.length ? anim.path[anim.path.length - 1] : anim.from;
-  highlightTile(dest);
-  await sleep(REDUCED_MOTION ? 60 : 380);
-  delete displayPos[anim.playerId];
-  if (board) board.classList.remove("zoom");
-  animating = false;
-  renderTokens();
-}
-function highlightTile(i) {
-  document.querySelectorAll(".tile.dest").forEach(el => el.classList.remove("dest"));
-  const el = document.querySelectorAll(".tile")[i];
-  if (el) { el.classList.add("dest"); setTimeout(() => el.classList.remove("dest"), 1400); }
-}
-function renderTokens(hopPos, hopPlayer) {
-  if (!state) return;
-  TILES.forEach((_, i) => { const el = $("tokens-" + i); if (el) el.innerHTML = ""; });
-  document.querySelectorAll(".tile.here").forEach(el => el.classList.remove("here"));
-  state.players.forEach(p => {
-    const pos = displayPos[p.id] !== undefined ? displayPos[p.id] : p.pos;
-    const el = $("tokens-" + pos);
-    if (el) {
-      const tok = document.createElement("div");
-      tok.className = "token" + (hopPlayer === p.id && hopPos === pos ? " hop" : "");
-      tok.style.background = p.color;
-      tok.textContent = p.name.charAt(0).toUpperCase(); tok.title = p.name;
-      el.appendChild(tok);
-    }
-  });
-  const curPos = displayPos[cur(state).id] !== undefined ? displayPos[cur(state).id] : cur(state).pos;
-  const tileEl = document.querySelectorAll(".tile")[curPos];
-  if (tileEl && state.phase !== "finished") tileEl.classList.add("here");
-}
-/* Efectos al ganar/perder monedas, estrellas y fragmentos */
-let prevStats = {};
-function statEffects() {
-  if (!state) return;
-  state.players.forEach(p => {
-    const prev = prevStats[p.id];
-    if (prev) {
-      const chip = document.querySelector(`[data-chip="${p.id}"]`);
-      const fx = (txt, color) => {
-        if (!chip) return;
-        const el = document.createElement("span");
-        el.className = "float-fx"; el.textContent = txt; el.style.color = color;
-        chip.appendChild(el); setTimeout(() => el.remove(), 1200);
-      };
-      if (p.stars > prev.stars) { fx("+1 ⭐", "#f0a500"); SFX.star(); }
-      else if (p.fragments > prev.fragments) { fx("+1 ✨", "#d6339e"); SFX.coin(); }
-      else if (p.coins > prev.coins) { fx("+" + (p.coins - prev.coins) + " 🪙", "#1d9d5c"); SFX.coin(); }
-      else if (p.coins < prev.coins) { fx((p.coins - prev.coins) + " 🪙", "#c0392b"); SFX.bad(); }
-    }
-    prevStats[p.id] = {coins: p.coins, stars: p.stars, fragments: p.fragments};
-  });
-}
-function launchConfetti() {
-  if (REDUCED_MOTION) return;
-  const icons = ["⭐","🎉","🪙","🌴","✨","🎊"];
-  for (let i = 0; i < 46; i++) {
-    const el = document.createElement("span");
-    el.className = "confetti";
-    el.textContent = icons[i % icons.length];
-    el.style.left = Math.random() * 100 + "vw";
-    el.style.fontSize = (16 + Math.random() * 20) + "px";
-    el.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
-    el.style.animationDelay = (Math.random() * .7) + "s";
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 5200);
-  }
-}
-
-/* ================= Intro, tutorial y novedades ================= */
-let introTimers = [];
-function runIntro(brief) {
-  const intro = $("intro");
-  intro.classList.remove("hidden");
-  intro.className = "stage-load";
-  introTimers.forEach(clearTimeout); introTimers = [];
-  const at = (ms, fn) => introTimers.push(setTimeout(fn, REDUCED_MOTION ? Math.min(ms, 200) : ms));
-  if (brief) {
-    at(500, () => intro.className = "stage-play");
-    at(1500, endIntro);
-    return;
-  }
-  at(1250, () => { intro.className = "stage-title"; $("intro-dice").style.display = "none"; $("intro-load").style.display = "none"; });
-  at(2150, () => intro.className = "stage-desc");
-  at(2950, () => intro.className = "stage-play");
-}
-function endIntro() {
-  introTimers.forEach(clearTimeout); introTimers = [];
-  $("intro").classList.add("hidden");
-  const home = $("screen-home");
-  home.classList.remove("screen-in"); void home.offsetWidth; home.classList.add("screen-in");
-}
-function showInfo(html) {
-  $("info-modal").innerHTML = html + `<div style="height:8px"></div><button class="btn-primary" id="info-close">Entendido</button>`;
-  $("info-overlay").classList.remove("hidden");
-  $("info-close").addEventListener("click", () => $("info-overlay").classList.add("hidden"));
-}
-function showTutorial() {
-  const item = (ic, title, text) => `<div class="tut-item"><div class="ic">${ic}</div><div><b>${title}</b><br>${text}</div></div>`;
-  showInfo(`<h2>📜 Cómo jugar</h2><div class="tut-grid">
-    ${item("🎯","Objetivo","Consigue <b>4 estrellas ⭐</b> antes que nadie. Si se acaban las 30 rondas, gana quien tenga más estrellas.")}
-    ${item("🎲","El dado","En tu turno tira el dado y tu ficha avanza casilla a casilla. Si sacas un <b>6</b>, ¡tiras otra vez!")}
-    ${item("🪙","Monedas","Gánalas en casillas de monedas, tesoros y al pasar por la salida. Sirven para comprar.")}
-    ${item("⭐","Tienda de estrellas","Una estrella cuesta 12 🪙 y un fragmento ✨ cuesta 6 🪙. Con 3 fragmentos formas una estrella.")}
-    ${item("🛒","Mercado","Compra escudos 🛡️ contra trampas y amuletos 🍀 que te dan monedas extra.")}
-    ${item("🃏","Eventos","Cartas con decisiones: arriesgar puede salir muy bien… o muy mal. Tú eliges.")}
-    ${item("👨‍👩‍👧‍👦","Salas multiplayer","Crea una sala y comparte el código o el enlace. Hasta 4 personas desde su celular, con chat incluido 💬.")}
-    ${item("🤖","Modo solo","Sin conexión también se juega: reta a 1, 2 o 3 bots que piensan, compran y hasta hablan en el chat.")}
-  </div>`);
-}
-function showNews() {
-  showInfo(`<h2>✨ Novedades</h2>
-    <h3>Versión 2.0.0</h3>
-    <ul style="line-height:1.6">
-      <li>🎬 Presentación cinematográfica al entrar, con dados y título animado.</li>
-      <li>🎲 Dado 3D que gira con suspenso y ficha que camina casilla a casilla.</li>
-      <li>🏝️ Tablero más grande, con texturas, olas y casillas que brillan.</li>
-      <li>🔊 Sonidos del juego con botón de silencio.</li>
-      <li>📜 Tutorial «Cómo jugar» y 🏆 Salón de la fama de este dispositivo.</li>
-      <li>🎉 Confeti para quien gane y efectos de monedas y estrellas.</li>
-      <li>💾 Tu nombre se recuerda para la próxima vez.</li>
-    </ul>
-    <h3>Versión 1.0.0</h3>
-    <ul style="line-height:1.6">
-      <li>🏝️ Lanzamiento: tablero de 28 casillas, salas multiplayer con código y chat, modo solo contra bots e instalación como app.</li>
-    </ul>
-    <p class="credits" style="color:#0b3b5e;text-shadow:none">Creado por Rafael · Desarrollado con Miki</p>`);
-}
-
-
-/* ================= Interfaz ================= */
-function esc(t) { return String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-let toastTimer = null;
-function toast(text) {
-  document.querySelectorAll(".toast").forEach(el => el.remove());
-  const el = document.createElement("div");
-  el.className = "toast"; el.textContent = text;
-  document.body.appendChild(el);
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.remove(), 3400);
-}
-function showOnly(id) {
-  ["screen-home", "screen-lobby", "screen-game"].forEach(s => $(s).classList.toggle("hidden", s !== id));
-  $("chat-bar").classList.toggle("hidden", id === "screen-home");
-}
-function showLobby() { showOnly("screen-lobby"); }
-function showGame() { showOnly("screen-game"); }
-
-function buildBoard() {
-  const board = $("board");
-  board.innerHTML = "";
-  TILES.forEach((tile, i) => {
-    const [c, r] = TILE_POS[i];
-    const div = document.createElement("div");
-    div.className = "tile " + tile.t;
-    div.style.gridColumn = c; div.style.gridRow = r;
-    div.title = tile.name;
-    div.innerHTML = `<span class="tnum">${i}</span><span class="ticon">${tile.icon}</span><div class="tokens" id="tokens-${i}"></div>`;
-    board.appendChild(div);
-  });
-  const center = document.createElement("div");
-  center.className = "center";
-  center.innerHTML = `
-    <div class="island">🏝️⭐</div>
-    <div class="turn-banner" id="turn-banner"></div>
-    <div class="goal" id="goal-line"></div>
-    <div class="dice-scene"><div class="dice-cube" id="dice-cube"></div></div>
-    <button class="btn-primary" id="btn-roll">🎲 Tirar el dado</button>`;
-  board.appendChild(center);
-  const pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-  $("dice-cube").innerHTML = [1,2,3,4,5,6].map(v =>
-    `<div class="dice-face face-${v}">${Array.from({length:9},(_,i)=>`<i class="${pips[v].includes(i)?"on":""}"></i>`).join("")}</div>`).join("");
-  setDiceFace(null, false);
-  $("btn-roll").addEventListener("click", () => { ensureAudio(); sendAction({type: "roll"}); });
-}
-
-let lastDiceShown = null;
-function render() {
-  if (!state) return;
-  if (state.gameId && state.gameId !== lastGameId) {
-    lastGameId = state.gameId; lastAnimSeq = 0; prevStats = {};
-    Object.keys(displayPos).forEach(k => delete displayPos[k]);
-  }
-  if (state.phase === "lobby") { renderLobby(); return; }
-  showGame();
-  $("game-code").textContent = roomCode ? "Sala " + roomCode : "Modo solo";
-  // Tarjetas de jugadores
-  $("players-bar").innerHTML = state.players.map((p, i) => `
-    <div data-chip="${p.id}" class="pchip ${i === state.turn && state.phase !== "finished" ? "turn" : ""} ${p.isBot && i === state.turn && (state.phase==="roll"||state.phase==="decision") ? "thinking" : ""} ${p.connected ? "" : "off"}">
-      <div class="pname"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.id === myId ? " (tú)" : ""}${p.isBot ? " 🤖" : ""}</div>
-      <div class="stats">⭐ ${p.stars}/${STAR_GOAL} · ✨ ${p.fragments}/3<br>🪙 ${p.coins} · 🛡️ ${p.shields} · 🍀 ${p.charms}</div>
-    </div>`).join("");
-  // Fichas en el tablero (con animación sincronizada si hay tirada nueva)
-  if (state.anim && state.anim.seq > lastAnimSeq) playAnim(state.anim);
-  else if (!animating) renderTokens();
-  statEffects();
-  // Centro: turno, dado y botón
-  const current = cur(state);
-  const banner = $("turn-banner"), goal = $("goal-line"), rollBtn = $("btn-roll");
-  goal.textContent = `Ronda ${Math.min(state.round, MAX_ROUNDS)}/${MAX_ROUNDS} · Meta: ${STAR_GOAL} ⭐`;
-  if (state.dice !== lastDiceShown) {
-    lastDiceShown = state.dice;
-    if (state.dice && !(state.anim && state.anim.seq > lastAnimSeq)) setDiceFace(state.dice, false);
-  }
-  if (state.phase === "finished") {
-    StatsStore.recordGame(state);
-    if (confettiFor !== state.gameId) { confettiFor = state.gameId; launchConfetti(); SFX.win(); }
-    const w = byId(state, state.winnerId);
-    banner.textContent = w ? `🏆 ¡Ganó ${w.name}!` : "🏆 Fin de la partida";
-    rollBtn.classList.add("hidden");
-  } else if (state.phase === "roll") {
-    banner.textContent = current.id === myId ? "🎲 ¡Es tu turno!" : current.isBot ? `🤖 ${current.name} está pensando…` : `Turno de ${current.name}`;
-    rollBtn.classList.toggle("hidden", current.id !== myId);
-    rollBtn.disabled = animating;
-  } else if (state.phase === "decision" && state.pending) {
-    const p = byId(state, state.pending.playerId);
-    banner.textContent = p && p.id === myId ? "🤔 Te toca elegir" : p && p.isBot ? `🤖 ${p.name} está pensando…` : `🤔 ${p ? p.name : ""} está eligiendo…`;
-    rollBtn.classList.add("hidden");
-  } else {
-    banner.textContent = `🎲 ${current.name} avanza…`;
-    rollBtn.classList.add("hidden");
-  }
-  // Registro
-  const log = $("log");
-  log.innerHTML = state.log.slice(-14).map(l => `<div>${esc(l)}</div>`).join("");
-  log.scrollTop = log.scrollHeight;
-  renderChat();
-  renderModal();
-}
-function renderLobby() {
-  showLobby();
-  $("lobby-code").textContent = roomCode || "------";
-  $("lobby-count").textContent = state.players.length;
-  $("lobby-players").innerHTML = state.players.map((p, i) => `
-    <li><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.id === myId ? " (tú)" : ""}
-    <span class="tag">${i === 0 ? "Anfitrión 👑" : p.isBot ? "Bot 🤖" : "Invitado"}</span></li>`).join("");
-  const isHost = mode === "host";
-  $("lobby-host-tools").classList.toggle("hidden", !isHost);
-  $("btn-start").classList.toggle("hidden", !isHost);
-  $("btn-start").disabled = state.players.length < 2;
-  $("lobby-hint").textContent = isHost
-    ? (state.players.length < 2 ? "Espera a que se una alguien o añade un bot para poder empezar." : "Cuando estén todos, pulsa «¡Empezar la partida!»")
-    : "Esperando a que el anfitrión empiece la partida…";
-  $("btn-add-bot").disabled = state.players.length >= 4;
-  $("btn-remove-bot").disabled = !state.players.some(p => p.isBot);
-  renderChat();
-}
-function renderModal() {
-  const overlay = $("overlay"), modal = $("modal");
-  if (state.phase === "finished") {
-    const w = byId(state, state.winnerId);
-    const standings = [...state.players].sort((a, b) => b.stars - a.stars || b.coins - a.coins)
-      .map((p, i) => `<li>${["🥇","🥈","🥉","4️⃣"][i]} <b>${esc(p.name)}</b> — ⭐ ${p.stars} · 🪙 ${p.coins}</li>`).join("");
-    modal.innerHTML = `
-      <div class="winner-emoji">🏆</div>
-      <h2 style="text-align:center">${w ? "¡Ganó " + esc(w.name) + "!" : "Fin de la partida"}</h2>
-      <ul style="line-height:1.7">${standings}</ul>
-      ${(mode === "solo" || mode === "host") ? `<button class="btn-primary" id="btn-rematch">🔁 Revancha</button><div style="height:10px"></div>` : `<p class="hint">El anfitrión puede iniciar una revancha.</p>`}
-      <button id="btn-menu" style="width:100%">Volver al inicio</button>`;
-    overlay.classList.remove("hidden");
-    const rematch = $("btn-rematch");
-    if (rematch) rematch.addEventListener("click", () => { overlay.classList.add("hidden"); sendAction({type: "rematch"}); });
-    $("btn-menu").addEventListener("click", leaveAll);
-    return;
-  }
-  if (state.phase === "decision" && state.pending && state.pending.playerId === myId) {
-    const pend = state.pending;
-    modal.innerHTML = `<h2>${esc(pend.title)}</h2><p>${esc(pend.text)}</p>` +
-      pend.options.map(o => `<button class="option-btn" data-opt="${esc(o.id)}" ${o.disabled ? "disabled" : ""}>${esc(o.label)}<small>${esc(o.desc || "")}</small></button>`).join("");
-    overlay.classList.remove("hidden");
-    modal.querySelectorAll("[data-opt]").forEach(btn =>
-      btn.addEventListener("click", () => { overlay.classList.add("hidden"); sendAction({type: "choose", optionId: btn.dataset.opt}); }));
-    return;
-  }
-  overlay.classList.add("hidden");
-}
-function renderChat() {
-  if (!state) return;
-  const box = $("chat-msgs");
-  const wasOpen = $("chat-box").classList.contains("open");
-  box.innerHTML = state.chat.map(m => m.sys
-    ? `<div class="sys">${esc(m.text)}</div>`
-    : `<div><span class="who" style="color:${esc(m.color || "#333")}">${esc(m.name)}:</span> ${esc(m.text)}</div>`).join("");
-  box.scrollTop = box.scrollHeight;
-  if (state.chat.length > seenChatCount && !wasOpen) {
-    unreadChat = Math.min(unreadChat + (state.chat.length - seenChatCount), 99);
-    const badge = $("chat-badge");
-    badge.textContent = unreadChat; badge.classList.remove("hidden");
-  }
-  seenChatCount = state.chat.length;
-}
-
-/* ================= Eventos de la pantalla inicial y sala ================= */
-function copyText(text, okMsg) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => toast(text));
-  } else toast(text);
-}
-function init() {
-  buildBoard();
-  renderFame();
-  refreshSoundButtons();
-  const hasRoom = new URLSearchParams(location.search).get("sala");
-  runIntro(!!hasRoom);
-  $("intro").addEventListener("click", e => {
-    ensureAudio();
-    if (e.target.id === "intro-play") { SFX.click(); endIntro(); }
-    else if (!$("intro").classList.contains("stage-play")) {
-      introTimers.forEach(clearTimeout); introTimers = [];
-      $("intro-dice").style.display = "none"; $("intro-load").style.display = "none";
-      $("intro").className = "stage-play";
-    } else endIntro();
-  });
-  $("btn-tutorial").addEventListener("click", () => { ensureAudio(); SFX.click(); showTutorial(); });
-  $("btn-news").addEventListener("click", () => { ensureAudio(); SFX.click(); showNews(); });
-  $("btn-sound").addEventListener("click", toggleSound);
-  $("btn-sound-game").addEventListener("click", toggleSound);
-  $("btn-intro-again").addEventListener("click", () => {
-    $("intro-dice").style.display = ""; $("intro-load").style.display = "";
-    runIntro(false);
-  });
-  $("info-overlay").addEventListener("click", e => { if (e.target.id === "info-overlay") $("info-overlay").classList.add("hidden"); });
-  const params = new URLSearchParams(location.search);
-  const sala = params.get("sala");
-  if (sala) { $("input-code").value = sala.toUpperCase().slice(0, 6); toast("Código cargado. Escribe tu nombre y pulsa «Unirme»."); }
-  const savedName = localStorage.getItem("isla-nombre");
-  if (savedName) $("input-name").value = savedName;
-  $("input-name").addEventListener("change", e => localStorage.setItem("isla-nombre", e.target.value.trim()));
-
-  $("btn-create").addEventListener("click", createRoom);
-  $("btn-join").addEventListener("click", () => joinRoom($("input-code").value));
-  $("btn-solo").addEventListener("click", startSolo);
-  $("btn-copy-code").addEventListener("click", () => copyText(roomCode, "Código copiado 📋"));
-  $("btn-copy-link").addEventListener("click", () =>
-    copyText(location.origin + location.pathname + "?sala=" + roomCode, "Enlace copiado 🔗"));
-  $("btn-add-bot").addEventListener("click", () => {
-    if (mode !== "host" || state.players.length >= 4) return;
-    const used = state.players.filter(p => p.isBot).length;
-    const bot = newPlayer("bot" + Math.random().toString(36).slice(2, 7), BOT_NAMES[used % BOT_NAMES.length], true);
-    bot.color = COLORS[state.players.length % COLORS.length];
-    state.players.push(bot);
-    sysChat(state, `🤖 ${bot.name} se unió a la sala.`);
-    broadcast();
-  });
-  $("btn-remove-bot").addEventListener("click", () => {
-    if (mode !== "host") return;
-    const idx = state.players.map(p => p.isBot).lastIndexOf(true);
-    if (idx > 0) { state.players.splice(idx, 1); state.players.forEach((p, i) => p.color = COLORS[i % COLORS.length]); broadcast(); }
-  });
-  $("btn-start").addEventListener("click", () => sendAction({type: "start"}));
-  $("btn-leave-lobby").addEventListener("click", leaveAll);
-  $("btn-leave-game").addEventListener("click", leaveAll);
-
-  // Chat
-  const quick = ["👋 ¡Hola!", "😂", "🎲 ¡Buena tirada!", "⭐ ¡Esa estrella es mía!", "🍀 ¡Suerte!", "🏝️ ¡Qué bonita isla!"];
-  $("chat-quick").innerHTML = quick.map(q => `<button type="button">${q}</button>`).join("");
-  $("chat-quick").querySelectorAll("button").forEach(b =>
-    b.addEventListener("click", () => sendChat(b.textContent)));
-  $("chat-head").addEventListener("click", () => {
-    const box = $("chat-box");
-    box.classList.toggle("open");
-    $("chat-arrow").textContent = box.classList.contains("open") ? "▼" : "▲";
-    if (box.classList.contains("open")) { unreadChat = 0; $("chat-badge").classList.add("hidden"); renderChat(); }
-  });
-  $("chat-form").addEventListener("submit", e => {
-    e.preventDefault();
-    sendChat($("chat-input").value);
-    $("chat-input").value = "";
-  });
-
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  }
-}
-document.addEventListener("DOMContentLoaded", init);
+})();
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 </script>
 </body>
 </html>
