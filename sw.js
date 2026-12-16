@@ -1,6 +1,6 @@
 /* Isla de las Estrellas — service worker: permite instalar el juego
    y jugar el modo solo sin conexión después de la primera visita. */
-const CACHE = "isla-estrellas-v1";
+const CACHE = "isla-estrellas-v2.0.0";
 const ASSETS = [
   "./",
   "./index.html",

@@ -1,5 +1,7 @@
 # 🏝️ Isla de las Estrellas ⭐
 
+**Versión 2.0.0** · Creado por Rafael · Desarrollado con Miki
+
 Juego web de tablero, familiar y por turnos, pensado para jugar desde el celular.
 Se puede instalar desde el navegador (PWA) y no necesita servidor propio:
 todo es estático y el multiplayer funciona de navegador a navegador.
@@ -46,7 +48,33 @@ anterior) y haz commit/push:
 - `index.html` — el juego completo (HTML + CSS + JS en un solo archivo)
 - `manifest.webmanifest` — datos de la app instalable
 - `sw.js` — service worker (instalación y modo solo sin conexión)
-- `icon-192.png`, `icon-512.png` — iconos de la app
+- `icon.svg` — icono de la app
 
 Con GitHub Pages activado en la rama principal, el juego queda en
 `https://<usuario>.github.io/<repo>/`. No requiere claves ni configuración.
+
+## Novedades
+
+### Versión 2.0.0
+- 🎬 Presentación cinematográfica al entrar (pantalla negra, dados cargando,
+  título animado, descripción e invitación a jugar; se puede saltar tocando y
+  es breve si entras con enlace de sala `?sala=CODIGO`).
+- 🎲 Dado 3D que gira con suspenso y ficha que camina casilla a casilla
+  (también en atajos, olas y el mapa del tesoro), sincronizado para todos
+  los jugadores de la sala. Casilla destino que brilla, efectos de monedas
+  y estrellas, confeti al ganar y bots que «piensan» un instante.
+- 🏝️ Tablero más grande y cercano, con texturas, olas animadas y zoom suave
+  mientras la ficha se mueve.
+- 🔊 Sonidos con WebAudio (dado, pasos, monedas, estrella, victoria) y botón
+  de silencio. Se respeta `prefers-reduced-motion`.
+- 📜 Tutorial «Cómo jugar» y modal de «Novedades» con el historial.
+- 🏆 Salón de la fama y contador de partidas/jugadores guardados en
+  `localStorage` de cada dispositivo (el ranking público global requiere un
+  backend; el código deja `StatsStore` listo para conectarlo).
+- 💾 El nombre se recuerda entre visitas; sin nombre entras como «Jugador».
+- Caché del service worker actualizada (`isla-estrellas-v2.0.0`) para que los
+  jugadores reciban la actualización.
+
+### Versión 1.0.0
+- 🏝️ Lanzamiento: tablero de 28 casillas, salas multiplayer con código y
+  chat, modo solo contra bots e instalación como app (PWA).
