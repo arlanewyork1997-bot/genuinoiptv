@@ -1,140 +1,980 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sala IA</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b5e">
+<meta name="description" content="Isla de las Estrellas: juego de tablero familiar por turnos, en solitario contra bots o en salas multiplayer desde el celular.">
+<title>Isla de las Estrellas</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#14202B">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-:root{--ink:#14202B;--paper:#EEF1F4;--card:#fff;--line:#CBD3DB;--teal:#0B6E69;--amber:#FFF1CC;--amberline:#C98A00;--red:#9B2C2C}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
-header{background:var(--ink);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:1.25rem;margin:0;letter-spacing:.01em}
-#chip{font-size:.8rem;padding:3px 10px;border-radius:99px;background:#2B3B4A}
-#chip.ok{background:var(--teal)}
-main{padding:14px 16px 28px;max-width:640px;margin:0 auto}
-h2{font-size:1rem;margin:18px 0 8px}
-#banner{padding:10px 12px;border-radius:8px;margin-bottom:10px;background:#DCEFEE;border:1px solid var(--teal)}
-#banner.warn{background:var(--amber);border-color:var(--amberline)}
-#banner.err{background:#F8DCDC;border-color:var(--red)}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.item{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;color:inherit;display:block}
-.item.on{border:2px solid var(--teal);padding:9px 11px}
-.pv{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.meta{display:block;font-size:.8rem;color:#5A6978;margin-top:4px}
-#empty{color:#5A6978}
-textarea{width:100%;min-height:210px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;background:var(--card);color:inherit;resize:vertical}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-button.b{font:inherit;padding:11px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink)}
-button.b.main{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600;flex:1 1 100%}
-button.b.del.arm{background:var(--red);border-color:var(--red);color:#fff}
-button.t{font:inherit;background:none;border:0;color:var(--teal);text-decoration:underline;padding:6px 0}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(180deg,#082f4d 0%,#0b5e7a 45%,#0e8a7b 100%);
+    color:#123;min-height:100dvh;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:12px 12px 90px}
+  h1{color:#fff;text-align:center;margin:14px 0 2px;font-size:2rem;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .subtitle{color:#d8f3ff;text-align:center;margin:0 0 16px;font-size:.98rem}
+  .card{background:rgba(255,255,255,.96);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:0 0 10px;font-size:1.15rem;color:#0b3b5e}
+  label{display:block;font-weight:600;margin:10px 0 4px;color:#0b3b5e}
+  input[type=text],select{
+    width:100%;padding:13px 14px;font-size:1.05rem;border:2px solid #bcd9ea;border-radius:12px;background:#fff;color:#123;
+  }
+  input[type=text]:focus,select:focus{outline:none;border-color:#0e8a7b}
+  .code-input{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-weight:700}
+  button{
+    font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;
+    background:#e8f2f8;color:#0b3b5e;min-height:52px;font-size:1.02rem;
+  }
+  button:active{transform:scale(.98)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn-primary{background:linear-gradient(180deg,#ffb340,#ff8a00);color:#fff;width:100%;box-shadow:0 4px 14px rgba(255,138,0,.45)}
+  .btn-teal{background:linear-gradient(180deg,#14b8a6,#0e8a7b);color:#fff;width:100%}
+  .btn-blue{background:linear-gradient(180deg,#2f9be8,#1473c4);color:#fff;width:100%}
+  .btn-small{padding:9px 12px;min-height:42px;font-size:.95rem}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .hint{color:#4a6b7d;font-size:.92rem;margin:8px 0 0}
+  .error{color:#b3261e;font-weight:600;min-height:1.2em;margin:8px 0 0}
+  details summary{cursor:pointer;font-weight:700;color:#0b3b5e;padding:6px 0}
+  details ul{margin:6px 0;padding-left:20px;line-height:1.45}
+  .hidden{display:none!important}
+
+  /* Sala de espera */
+  .room-code{font-size:2.4rem;font-weight:800;letter-spacing:.3em;text-align:center;color:#0b3b5e;margin:6px 0}
+  .player-list{list-style:none;margin:0;padding:0}
+  .player-list li{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid #e3eef5;font-size:1.05rem}
+  .player-list li:last-child{border-bottom:0}
+  .dot{width:22px;height:22px;border-radius:50%;flex:0 0 auto;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .tag{margin-left:auto;font-size:.8rem;background:#e8f2f8;color:#0b3b5e;border-radius:999px;padding:3px 10px;font-weight:700}
+
+  /* Partida */
+  .topbar{display:flex;align-items:center;gap:8px;color:#fff;margin:4px 0 8px}
+  .topbar .title{font-weight:800;font-size:1.1rem;flex:1;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+  .topbar button{background:rgba(255,255,255,.18);color:#fff;min-height:40px;padding:8px 12px}
+  .players-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+  .pchip{background:rgba(255,255,255,.95);border-radius:14px;padding:8px 10px;border:3px solid transparent;font-size:.9rem}
+  .pchip.turn{border-color:#ffb340;box-shadow:0 0 0 2px rgba(255,179,64,.5),0 6px 16px rgba(0,0,0,.25)}
+  .pchip .pname{font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pchip .stats{color:#33566b;margin-top:2px;line-height:1.35}
+  .pchip.off{opacity:.55}
+
+  .board{
+    position:relative;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(7,1fr);
+    gap:3px;background:linear-gradient(160deg,#0a4d6e,#0d7a6d);border-radius:18px;padding:6px;
+    box-shadow:0 10px 28px rgba(0,0,0,.35);aspect-ratio:9/7.4;
+  }
+  .tile{
+    background:#fdf6e3;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:clamp(15px,4.6vw,24px);line-height:1;position:relative;min-height:0;padding:2px 0;
+  }
+  .tile .tnum{position:absolute;top:1px;left:3px;font-size:8px;color:#8aa5b5;font-weight:700}
+  .tile.shop{background:#fff1c9}.tile.trap{background:#ffd9d4}.tile.event{background:#e6dcff}
+  .tile.shortcut{background:#d2f4e3}.tile.market{background:#ffe4c7}.tile.treasure{background:#fff7b8}
+  .tile.start{background:#c9ecff}.tile.fragment{background:#ffe9f6}.tile.back{background:#d8ecff}
+  .tokens{position:absolute;bottom:1px;left:0;right:0;display:flex;justify-content:center;gap:1px;flex-wrap:wrap}
+  .token{
+    width:15px;height:15px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:8px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.5);
+  }
+  .center{
+    grid-column:2/9;grid-row:2/7;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;color:#fff;padding:6px;gap:4px;
+  }
+  .center .island{font-size:clamp(30px,9vw,52px);line-height:1}
+  .turn-banner{font-weight:800;font-size:clamp(.95rem,3.6vw,1.15rem);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .goal{font-size:.85rem;color:#d8f3ff}
+  .dice{
+    width:58px;height:58px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:2.2rem;font-weight:800;color:#0b3b5e;box-shadow:0 6px 16px rgba(0,0,0,.35);margin:4px 0;
+  }
+  .dice.rolling{animation:shake .45s ease-in-out}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.08)}75%{transform:rotate(14deg) scale(1.08)}}
+  #btn-roll{width:auto;min-width:190px;font-size:1.15rem}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 12px;color:#eaf7ff;font-size:.85rem;margin:10px 2px 0}
+
+  .log{background:rgba(4,38,58,.55);color:#eaf7ff;border-radius:14px;padding:10px 14px;margin-top:10px;max-height:150px;overflow-y:auto;font-size:.93rem;line-height:1.5}
+  .log div{border-bottom:1px solid rgba(255,255,255,.12);padding:2px 0}
+  .log div:last-child{border-bottom:0}
+
+  /* Chat */
+  .chat-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;pointer-events:none}
+  .chat-box{width:min(640px,100%);pointer-events:auto;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.3);overflow:hidden}
+  .chat-head{width:100%;display:flex;align-items:center;gap:8px;background:#0b3b5e;color:#fff;border-radius:0;min-height:48px;text-align:left}
+  .chat-head .badge{background:#ff8a00;color:#fff;border-radius:999px;padding:1px 9px;font-size:.8rem}
+  .chat-body{display:none;flex-direction:column;max-height:46dvh}
+  .chat-box.open .chat-body{display:flex}
+  .chat-msgs{overflow-y:auto;padding:10px 12px;flex:1;font-size:.95rem;line-height:1.45}
+  .chat-msgs .who{font-weight:800}
+  .chat-msgs .sys{color:#7a93a5;font-style:italic}
+  .quick{display:flex;gap:6px;padding:6px 10px;flex-wrap:wrap}
+  .quick button{min-height:38px;padding:6px 10px;font-size:.95rem;border-radius:999px}
+  .chat-form{display:flex;gap:8px;padding:8px 10px 12px}
+  .chat-form input{flex:1}
+  .chat-form button{flex:0 0 auto}
+
+  /* Modales */
+  .overlay{position:fixed;inset:0;background:rgba(3,25,40,.62);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal{background:#fff;border-radius:20px;padding:20px;max-width:440px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.45);max-height:88dvh;overflow-y:auto}
+  .modal h2{margin:0 0 8px;color:#0b3b5e}
+  .modal p{line-height:1.5}
+  .option-btn{display:block;width:100%;text-align:left;margin:9px 0;background:#eef6fb;border:2px solid #bcd9ea}
+  .option-btn small{display:block;font-weight:400;color:#4a6b7d;margin-top:2px}
+  .winner-emoji{font-size:3.4rem;text-align:center}
+  .toast{
+    position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;background:#123c57;color:#fff;
+    padding:11px 18px;border-radius:999px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:92vw;text-align:center;
+  }
 </style>
 </head>
 <body>
-<header><h1>Sala IA</h1><span id="chip">Comprobando</span></header>
-<main>
-  <div id="banner" hidden></div>
+<div class="wrap">
 
-  <section id="detail" hidden>
-    <h2>Mensaje que se enviará (puedes editarlo)</h2>
-    <textarea id="msg"></textarea>
-    <span class="meta" id="info"></span>
-    <div class="row">
-      <button class="b main" id="send">Enviar a ChatGPT</button>
-      <button class="b" id="share">Compartir…</button>
-      <button class="b" id="copy">Copiar</button>
-      <button class="b" id="restore">Restaurar original</button>
-      <button class="b del" id="del">Eliminar</button>
+  <!-- ===== Pantalla inicial ===== -->
+  <section id="screen-home">
+    <h1>🏝️ Isla de las Estrellas ⭐</h1>
+    <p class="subtitle">El juego de tablero familiar para jugar desde el celular, en solitario o con tu familia y amigos.</p>
+
+    <div class="card">
+      <label for="input-name">Tu nombre</label>
+      <input type="text" id="input-name" maxlength="16" placeholder="Ej.: Rafael" autocomplete="name">
+
+      <h2 style="margin-top:18px">👨‍👩‍👧‍👦 Jugar con otros (2 a 4)</h2>
+      <button class="btn-primary" id="btn-create">Crear una sala</button>
+      <p class="hint">Creas la sala y compartes el código o el enlace con los demás.</p>
+
+      <label for="input-code">¿Te pasaron un código?</label>
+      <input type="text" id="input-code" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off">
+      <div style="height:10px"></div>
+      <button class="btn-blue" id="btn-join">Unirme a la sala</button>
+      <p class="error" id="home-error"></p>
+    </div>
+
+    <div class="card">
+      <h2>🤖 Jugar solo contra bots</h2>
+      <label for="select-bots">¿Cuántos bots?</label>
+      <select id="select-bots">
+        <option value="1">1 bot</option>
+        <option value="2" selected>2 bots</option>
+        <option value="3">3 bots</option>
+      </select>
+      <div style="height:10px"></div>
+      <button class="btn-teal" id="btn-solo">Jugar solo</button>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>📜 Cómo se juega</summary>
+        <ul>
+          <li>🎯 <b>Objetivo:</b> ser la primera persona en conseguir <b>4 estrellas ⭐</b>. Si se completan 30 rondas, gana quien tenga más estrellas (y en empate, más monedas).</li>
+          <li>🎲 En tu turno tiras el dado y avanzas por la isla. Si sacas un <b>6</b>, tiras otra vez.</li>
+          <li>🪙 Gana monedas en casillas de monedas, tesoros y al pasar por la salida (+6).</li>
+          <li>⭐ En la <b>tienda</b> compras una estrella por 12 monedas o un fragmento por 6. Con 3 fragmentos ✨ formas una estrella.</li>
+          <li>🛒 En el <b>mercado</b> compras escudos 🛡️ (te protegen de trampas) y amuletos 🍀 (ganas +1 moneda extra por amuleto en las casillas de monedas).</li>
+          <li>🃏 Las <b>cartas de evento</b> te ponen a elegir: a veces arriesgar sale bien… y a veces no.</li>
+          <li>🚀 Hay atajos que te adelantan, 🌊 olas que te regresan y 🕳️ trampas que te quitan monedas.</li>
+          <li>💬 Usa el chat para hablar con los demás jugadores durante la partida.</li>
+        </ul>
+      </details>
+      <p class="hint">📱 Consejo: desde el menú de tu navegador puedes <b>instalar</b> el juego en tu pantalla de inicio, como una app. El modo solo funciona sin internet después de la primera visita.</p>
     </div>
   </section>
 
-  <h2>Bandeja</h2>
-  <ul id="list"></ul>
-  <p id="empty">Vacía. En ChatGPT toca Compartir en una respuesta y elige Sala IA.</p>
-  <button class="t" id="test">Añadir mensaje de prueba</button>
-</main>
+  <!-- ===== Sala de espera ===== -->
+  <section id="screen-lobby" class="hidden">
+    <h1>🏝️ Sala de juego</h1>
+    <div class="card">
+      <p style="text-align:center;margin:0;color:#4a6b7d;font-weight:600">Comparte este código con tu familia:</p>
+      <div class="room-code" id="lobby-code">------</div>
+      <div class="row">
+        <button id="btn-copy-code" class="btn-small">📋 Copiar código</button>
+        <button id="btn-copy-link" class="btn-small">🔗 Copiar enlace</button>
+      </div>
+      <h2 style="margin-top:16px">Jugadores (<span id="lobby-count">1</span>/4)</h2>
+      <ul class="player-list" id="lobby-players"></ul>
+      <p class="hint" id="lobby-hint"></p>
+      <div class="row" id="lobby-host-tools" style="margin-top:10px">
+        <button id="btn-add-bot" class="btn-small">🤖 Añadir un bot</button>
+        <button id="btn-remove-bot" class="btn-small">Quitar un bot</button>
+      </div>
+      <div style="height:12px"></div>
+      <button class="btn-primary" id="btn-start">🎲 ¡Empezar la partida!</button>
+      <div style="height:10px"></div>
+      <button id="btn-leave-lobby" style="width:100%">Salir de la sala</button>
+    </div>
+  </section>
 
-<script src="db.js"></script>
+  <!-- ===== Partida ===== -->
+  <section id="screen-game" class="hidden">
+    <div class="topbar">
+      <span class="title">🏝️ Isla de las Estrellas</span>
+      <span id="game-code" style="font-weight:700"></span>
+      <button id="btn-leave-game">Salir</button>
+    </div>
+    <div class="players-bar" id="players-bar"></div>
+    <div class="board" id="board"></div>
+    <div class="legend">
+      <span>🏁 Salida</span><span>🪙 Monedas</span><span>⭐ Tienda</span><span>🛒 Mercado</span>
+      <span>🃏 Evento</span><span>✨ Fragmento</span><span>🚀 Atajo</span><span>🌊 Ola</span><span>🕳️ Trampa</span><span>💎 Tesoro</span>
+    </div>
+    <div class="log" id="log"></div>
+  </section>
+</div>
+
+<!-- ===== Chat ===== -->
+<div class="chat-bar hidden" id="chat-bar">
+  <div class="chat-box" id="chat-box">
+    <button class="chat-head" id="chat-head">💬 Chat de la partida <span class="badge hidden" id="chat-badge">0</span><span style="margin-left:auto" id="chat-arrow">▲</span></button>
+    <div class="chat-body">
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="quick" id="chat-quick"></div>
+      <form class="chat-form" id="chat-form">
+        <input type="text" id="chat-input" maxlength="200" placeholder="Escribe un mensaje…" autocomplete="off">
+        <button type="submit" class="btn-teal" style="width:auto">Enviar</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal de decisión / fin ===== -->
+<div class="overlay hidden" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
 <script>
+"use strict";
+/* ============================================================
+   Isla de las Estrellas — juego de tablero familiar por turnos.
+   El anfitrión (o el modo solo) es la autoridad del estado y lo
+   sincroniza a los invitados por PeerJS (WebRTC P2P).
+   ============================================================ */
+
 const $ = id => document.getElementById(id);
-let items = [], cur = null, armTimer = null;
+const STAR_GOAL = 4, STAR_COST = 12, FRAGMENT_COST = 6, SHIELD_COST = 5, CHARM_COST = 8;
+const MAX_ROUNDS = 30, START_COINS = 12;
+const COLORS = ["#e63946", "#1d7fd1", "#2a9d5c", "#f4840c"];
+const BOT_NAMES = ["Capitán Coco", "Luna Bot", "Tiburón Pepe", "Sirena Pixel"];
+const BOT_LINES = ["¡Esa estrella será mía! ⭐", "¡Buena tirada! 🎲", "La isla me quiere 😎", "¡Cuidado con el volcán! 🌋", "¡Vamos, vamos! 🏝️"];
 
-const fmt = t => new Date(t).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-function banner(t, kind) { const b = $('banner'); b.textContent = t || ''; b.className = kind || ''; b.hidden = !t; }
+/* Tablero: 28 casillas en el borde de una cuadrícula 9x7 */
+const TILES = [
+  {t:"start",    icon:"🏁", name:"Salida"},
+  {t:"coins",    icon:"🪙", name:"Monedas", amt:4},
+  {t:"event",    icon:"🃏", name:"Evento"},
+  {t:"shop",     icon:"⭐", name:"Tienda de estrellas"},
+  {t:"coins",    icon:"🌴", name:"Palmera", amt:3},
+  {t:"trap",     icon:"🕳️", name:"Trampa", amt:5},
+  {t:"coins",    icon:"🪙", name:"Monedas", amt:4},
+  {t:"shortcut", icon:"🚀", name:"Atajo", amt:4},
+  {t:"event",    icon:"🃏", name:"Evento"},
+  {t:"market",   icon:"🛒", name:"Mercado"},
+  {t:"coins",    icon:"🐚", name:"Conchas", amt:5},
+  {t:"treasure", icon:"💎", name:"Tesoro", amt:9},
+  {t:"back",     icon:"🌊", name:"Ola", amt:3},
+  {t:"shop",     icon:"⭐", name:"Tienda de estrellas"},
+  {t:"event",    icon:"🃏", name:"Evento"},
+  {t:"coins",    icon:"🪙", name:"Monedas", amt:4},
+  {t:"trap",     icon:"🌋", name:"Volcán", amt:7},
+  {t:"shortcut", icon:"⛵", name:"Barco veloz", amt:5},
+  {t:"market",   icon:"🛒", name:"Mercado"},
+  {t:"coins",    icon:"🦀", name:"Cangrejos", amt:4},
+  {t:"event",    icon:"🃏", name:"Evento"},
+  {t:"shop",     icon:"⭐", name:"Tienda de estrellas"},
+  {t:"trap",     icon:"🕳️", name:"Trampa", amt:5},
+  {t:"fragment", icon:"✨", name:"Fragmento de estrella"},
+  {t:"coins",    icon:"🪙", name:"Monedas", amt:5},
+  {t:"event",    icon:"🃏", name:"Evento"},
+  {t:"market",   icon:"🛒", name:"Mercado"},
+  {t:"fragment", icon:"✨", name:"Fragmento de estrella"}
+];
+/* Coordenadas (columna, fila) 1..9 x 1..7 recorriendo el borde en sentido horario desde abajo a la izquierda */
+const TILE_POS = (() => {
+  const pos = [];
+  for (let c = 1; c <= 9; c++) pos.push([c, 7]);          // fila inferior, izq -> der
+  for (let r = 6; r >= 1; r--) pos.push([9, r]);          // columna derecha, abajo -> arriba
+  for (let c = 8; c >= 1; c--) pos.push([c, 1]);          // fila superior, der -> izq
+  for (let r = 2; r <= 6; r++) pos.push([1, r]);          // columna izquierda, arriba -> abajo
+  return pos; // 28 posiciones
+})();
 
-function renderList() {
-  const ul = $('list'); ul.textContent = '';
-  $('empty').hidden = items.length > 0;
-  items.forEach(it => {
-    const li = document.createElement('li'), b = document.createElement('button');
-    b.className = 'item' + (cur && cur.id === it.id ? ' on' : '');
-    const p = document.createElement('span'); p.className = 'pv'; p.textContent = it.text;
-    const m = document.createElement('span'); m.className = 'meta';
-    m.textContent = fmt(it.created) + (it.count > 1 ? ', recibido ' + it.count + ' veces' : '');
-    b.append(p, m); b.onclick = () => select(it); li.append(b); ul.append(li);
+/* Cartas de evento: cada una ofrece 2 opciones; el anfitrión resuelve el efecto */
+const EVENTS = [
+  {id:"cofre", title:"🗝️ Un cofre misterioso", text:"Encuentras un cofre enterrado en la arena. ¿Qué haces?",
+   options:[{id:"abrir", label:"Abrir el cofre", desc:"50% de ganar 10 monedas, 50% de perder 4"},
+            {id:"vender", label:"Venderlo sin abrir", desc:"Ganas 5 monedas seguras"}]},
+  {id:"mercader", title:"🧙 El mercader errante", text:"Un mercader te ofrece un fragmento de estrella brillante.",
+   options:[{id:"comprar", label:"Comprar el fragmento (6 monedas)", desc:"3 fragmentos forman una estrella", cost:6},
+            {id:"saludar", label:"Solo saludar", desc:"Te regala 3 monedas por amable"}]},
+  {id:"tormenta", title:"⛈️ Se acerca una tormenta", text:"El cielo se pone negro sobre la isla.",
+   options:[{id:"refugio", label:"Refugiarte en la cueva (3 monedas)", desc:"Estás a salvo", cost:3},
+            {id:"arriesgar", label:"Seguir caminando", desc:"50% de hallar 8 monedas, 50% de perder 6"}]},
+  {id:"fuente", title:"⛲ La fuente mágica", text:"Dicen que su agua protege a quien la bebe.",
+   options:[{id:"beber", label:"Beber de la fuente", desc:"Ganas un escudo 🛡️"},
+            {id:"llenar", label:"Llenar tu cantimplora", desc:"Ganas 4 monedas vendiendo el agua"}]},
+  {id:"mapa", title:"🗺️ Un mapa del tesoro", text:"Un loro te entrega un mapa con una X marcada.",
+   options:[{id:"seguir", label:"Seguir el mapa (4 monedas)", desc:"Avanzas 4 casillas", cost:4},
+            {id:"vender", label:"Vender el mapa", desc:"Ganas 6 monedas"}]},
+  {id:"fugaz", title:"🌠 Una estrella fugaz", text:"Cruza el cielo justo encima de ti. ¡Pide un deseo!",
+   options:[{id:"deseo", label:"Pedir un deseo", desc:"40% de ganar un fragmento ✨"},
+            {id:"mirar", label:"Disfrutar el espectáculo", desc:"Ganas 5 monedas de pura suerte"}]}
+];
+
+/* ================= Estado y motor (autoridad: anfitrión o modo solo) ================= */
+let mode = "menu";            // menu | solo | host | guest
+let myId = null;
+let roomCode = "";
+let peer = null;
+let hostConn = null;          // invitado -> anfitrión
+const guestConns = new Map(); // anfitrión: playerId -> conexión
+let state = null;
+let botTimer = null, resolveTimer = null;
+let unreadChat = 0, seenChatCount = 0;
+
+function newPlayer(id, name, isBot) {
+  return {id, name, isBot: !!isBot, connected: true, pos: 0, coins: START_COINS,
+          stars: 0, fragments: 0, shields: 0, charms: 0, color: COLORS[0]};
+}
+function freshState(players) {
+  players.forEach((p, i) => { p.color = COLORS[i % COLORS.length]; });
+  return {phase: "lobby", players, turn: 0, round: 1, dice: null, extraTurn: false,
+          pending: null, winnerId: null, log: [], chat: [], version: 0};
+}
+function logMsg(s, text) { s.log.push(text); if (s.log.length > 40) s.log.shift(); }
+function sysChat(s, text) { s.chat.push({sys: true, text}); if (s.chat.length > 60) s.chat.shift(); }
+function cur(s) { return s.players[s.turn]; }
+function byId(s, id) { return s.players.find(p => p.id === id); }
+
+function gainCoins(s, p, amt, why) {
+  p.coins = Math.max(0, p.coins + amt);
+  logMsg(s, `${p.name} ${amt >= 0 ? "gana" : "pierde"} ${Math.abs(amt)} 🪙 ${why}.`);
+}
+function gainFragment(s, p) {
+  p.fragments++;
+  logMsg(s, `${p.name} consigue un fragmento ✨ (${p.fragments}/3).`);
+  if (p.fragments >= 3) { p.fragments -= 3; gainStar(s, p); }
+}
+function gainStar(s, p) {
+  p.stars++;
+  logMsg(s, `⭐ ¡${p.name} consigue una estrella! Ya tiene ${p.stars}/${STAR_GOAL}.`);
+  if (p.stars >= STAR_GOAL) finishGame(s, p);
+}
+function finishGame(s, winner) {
+  s.phase = "finished"; s.winnerId = winner.id; s.pending = null;
+  logMsg(s, `🏆 ¡${winner.name} gana la partida!`);
+  sysChat(s, `🏆 ¡${winner.name} ha ganado la partida!`);
+}
+function movePlayer(s, p, steps) {
+  const n = TILES.length;
+  const before = p.pos;
+  p.pos = ((p.pos + steps) % n + n) % n;
+  if (steps > 0 && before + steps >= n) gainCoins(s, p, 6, "al pasar por la salida 🏁");
+}
+
+function makeDecision(s, p, kind, title, text, options) {
+  s.pending = {playerId: p.id, kind, title, text, options};
+  s.phase = "decision";
+}
+
+function resolveTile(s, p, allowMoveTiles) {
+  const tile = TILES[p.pos];
+  switch (tile.t) {
+    case "start": gainCoins(s, p, 8, "en la salida 🏁"); break;
+    case "coins": gainCoins(s, p, tile.amt + p.charms, `en ${tile.name} ${tile.icon}${p.charms ? " (con amuletos 🍀)" : ""}`); break;
+    case "treasure": gainCoins(s, p, tile.amt, "en el tesoro 💎"); break;
+    case "fragment": gainFragment(s, p); break;
+    case "trap":
+      if (p.shields > 0) { p.shields--; logMsg(s, `🛡️ El escudo de ${p.name} lo protege de ${tile.name} ${tile.icon}.`); }
+      else gainCoins(s, p, -Math.min(tile.amt, p.coins), `en ${tile.name} ${tile.icon}`);
+      break;
+    case "shortcut":
+      if (allowMoveTiles) { logMsg(s, `${p.name} toma el atajo ${tile.icon} y avanza ${tile.amt} casillas.`); movePlayer(s, p, tile.amt); resolveTile(s, p, false); }
+      break;
+    case "back":
+      if (allowMoveTiles) { logMsg(s, `🌊 Una ola regresa a ${p.name} ${tile.amt} casillas.`); movePlayer(s, p, -tile.amt); resolveTile(s, p, false); }
+      break;
+    case "shop":
+      makeDecision(s, p, "shop", "⭐ Tienda de estrellas",
+        `Tienes ${p.coins} 🪙, ${p.stars} ⭐ y ${p.fragments} ✨. ¿Qué quieres comprar?`,
+        [{id:"star", label:`Comprar una estrella (${STAR_COST} 🪙)`, desc:"Te acerca a la victoria", cost:STAR_COST, disabled:p.coins < STAR_COST},
+         {id:"fragment", label:`Comprar un fragmento ✨ (${FRAGMENT_COST} 🪙)`, desc:"3 fragmentos forman una estrella", cost:FRAGMENT_COST, disabled:p.coins < FRAGMENT_COST},
+         {id:"leave", label:"Seguir mi camino", desc:"No comprar nada"}]);
+      break;
+    case "market":
+      makeDecision(s, p, "market", "🛒 Mercado de la isla",
+        `Tienes ${p.coins} 🪙, ${p.shields} 🛡️ y ${p.charms} 🍀. ¿Qué quieres comprar?`,
+        [{id:"shield", label:`Comprar un escudo 🛡️ (${SHIELD_COST} 🪙)`, desc:"Te protege de la próxima trampa", cost:SHIELD_COST, disabled:p.coins < SHIELD_COST || p.shields >= 2},
+         {id:"charm", label:`Comprar un amuleto 🍀 (${CHARM_COST} 🪙)`, desc:"+1 moneda en casillas de monedas, para siempre", cost:CHARM_COST, disabled:p.coins < CHARM_COST || p.charms >= 3},
+         {id:"leave", label:"Seguir mi camino", desc:"No comprar nada"}]);
+      break;
+    case "event": {
+      const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+      const opts = ev.options.map(o => ({...o, disabled: !!(o.cost && p.coins < o.cost)}));
+      makeDecision(s, p, "event:" + ev.id, ev.title, ev.text + ` (Tienes ${p.coins} 🪙)`, opts);
+      break;
+    }
+  }
+}
+
+function applyChoice(s, p, optionId) {
+  const pend = s.pending;
+  const opt = pend.options.find(o => o.id === optionId);
+  if (!opt || opt.disabled) return false;
+  if (opt.cost) p.coins -= opt.cost;
+  const kind = pend.kind;
+  s.pending = null;
+  if (kind === "shop") {
+    if (optionId === "star") { logMsg(s, `${p.name} compra una estrella en la tienda.`); gainStar(s, p); }
+    else if (optionId === "fragment") { logMsg(s, `${p.name} compra un fragmento.`); gainFragment(s, p); }
+    else logMsg(s, `${p.name} sale de la tienda sin comprar.`);
+  } else if (kind === "market") {
+    if (optionId === "shield") { p.shields++; logMsg(s, `${p.name} compra un escudo 🛡️.`); }
+    else if (optionId === "charm") { p.charms++; logMsg(s, `${p.name} compra un amuleto 🍀.`); }
+    else logMsg(s, `${p.name} sale del mercado sin comprar.`);
+  } else if (kind.startsWith("event:")) {
+    const evId = kind.slice(6);
+    const luck = Math.random();
+    if (evId === "cofre") {
+      if (optionId === "abrir") gainCoins(s, p, luck < 0.5 ? 10 : -Math.min(4, p.coins), luck < 0.5 ? "¡el cofre estaba lleno! 🗝️" : "¡el cofre tenía una trampa! 🗝️");
+      else gainCoins(s, p, 5, "vendiendo el cofre 🗝️");
+    } else if (evId === "mercader") {
+      if (optionId === "comprar") gainFragment(s, p); else gainCoins(s, p, 3, "por saludar al mercader 🧙");
+    } else if (evId === "tormenta") {
+      if (optionId === "refugio") logMsg(s, `${p.name} espera la tormenta en la cueva ⛈️.`);
+      else gainCoins(s, p, luck < 0.5 ? 8 : -Math.min(6, p.coins), luck < 0.5 ? "hallando monedas tras la tormenta ⛈️" : "empapado por la tormenta ⛈️");
+    } else if (evId === "fuente") {
+      if (optionId === "beber") { p.shields = Math.min(2, p.shields + 1); logMsg(s, `${p.name} gana un escudo en la fuente mágica ⛲.`); }
+      else gainCoins(s, p, 4, "vendiendo agua mágica ⛲");
+    } else if (evId === "mapa") {
+      if (optionId === "seguir") { logMsg(s, `${p.name} sigue el mapa 🗺️ y avanza 4 casillas.`); movePlayer(s, p, 4); resolveTile(s, p, false); }
+      else gainCoins(s, p, 6, "vendiendo el mapa 🗺️");
+    } else if (evId === "fugaz") {
+      if (optionId === "deseo") { if (luck < 0.4) gainFragment(s, p); else logMsg(s, `El deseo de ${p.name} se pierde entre las nubes 🌠.`); }
+      else gainCoins(s, p, 5, "de pura suerte 🌠");
+    }
+  }
+  return true;
+}
+
+function endTurn(s) {
+  if (s.phase === "finished") return;
+  if (s.extraTurn) {
+    s.extraTurn = false; s.phase = "roll";
+    logMsg(s, `🎲 ¡${cur(s).name} sacó un 6 y tira otra vez!`);
+    return;
+  }
+  s.turn = (s.turn + 1) % s.players.length;
+  if (s.turn === 0) {
+    s.round++;
+    if (s.round > MAX_ROUNDS) {
+      const sorted = [...s.players].sort((a, b) => b.stars - a.stars || b.fragments - a.fragments || b.coins - a.coins);
+      logMsg(s, `⏰ Se acabaron las ${MAX_ROUNDS} rondas.`);
+      finishGame(s, sorted[0]);
+      return;
+    }
+    logMsg(s, `— Ronda ${s.round} de ${MAX_ROUNDS} —`);
+  }
+  s.phase = "roll";
+}
+
+/* Acciones que procesa la autoridad. Devuelve true si cambió el estado. */
+function engineAction(s, playerId, action) {
+  const p = byId(s, playerId);
+  if (!p) return false;
+  if (action.type === "start" && s.phase === "lobby" && s.players.length >= 2) {
+    s.phase = "roll"; s.turn = 0;
+    logMsg(s, `🎲 ¡Comienza la partida! Gana quien consiga ${STAR_GOAL} estrellas.`);
+    sysChat(s, "🎲 ¡Comienza la partida! ¡Buena suerte a todos!");
+    return true;
+  }
+  if (action.type === "rematch" && s.phase === "finished") {
+    const players = s.players.map(pl => Object.assign(newPlayer(pl.id, pl.name, pl.isBot),
+      {connected: pl.connected, color: pl.color}));
+    const chat = s.chat;
+    Object.assign(s, freshState(players));
+    s.chat = chat; s.phase = "roll";
+    logMsg(s, "🔁 ¡Revancha! Nueva partida, mismas personas.");
+    sysChat(s, "🔁 ¡Revancha! ¡A por las estrellas!");
+    return true;
+  }
+  if (s.phase === "roll" && action.type === "roll" && cur(s).id === playerId) {
+    const roll = 1 + Math.floor(Math.random() * 6);
+    s.dice = roll; s.extraTurn = roll === 6;
+    logMsg(s, `🎲 ${p.name} tira un ${roll} y avanza.`);
+    movePlayer(s, p, roll);
+    s.phase = "resolving";
+    resolveTile(s, p, true);
+    if (s.phase === "decision") s.phase = "resolving-decision"; // primero se ve el movimiento
+    return true;
+  }
+  if (s.phase === "decision" && action.type === "choose" && s.pending && s.pending.playerId === playerId) {
+    if (applyChoice(s, p, action.optionId)) {
+      if (s.phase === "finished") { /* fin de partida */ }
+      else if (s.pending) s.phase = "decision"; // p. ej. el mapa llevó a una tienda
+      else endTurn(s);
+      return true;
+    }
+  }
+  return false;
+}
+
+/* IA sencilla de los bots */
+function botChoice(s, p) {
+  const opts = s.pending.options.filter(o => !o.disabled);
+  const pick = id => opts.find(o => o.id === id);
+  if (s.pending.kind === "shop") {
+    if (pick("star")) return "star";
+    if (pick("fragment") && p.coins >= FRAGMENT_COST + 4) return "fragment";
+    return "leave";
+  }
+  if (s.pending.kind === "market") {
+    if (pick("charm") && p.coins >= CHARM_COST + 8) return "charm";
+    if (pick("shield") && p.shields === 0 && p.coins >= SHIELD_COST + 6) return "shield";
+    return "leave";
+  }
+  // Eventos: un poco de azar con sentido común
+  if (opts.length === 1) return opts[0].id;
+  const risky = opts[0], safe = opts[1];
+  if (p.coins <= 4) return safe.id;
+  return Math.random() < 0.55 ? risky.id : safe.id;
+}
+
+/* ================= Sincronización y turnos automáticos ================= */
+function broadcast() {
+  if (!state) return;
+  state.version++;
+  render();
+  if (mode === "host") {
+    const msg = {type: "state", state};
+    guestConns.forEach(c => { try { c.send(msg); } catch (e) {} });
+  }
+  scheduleAutomation();
+}
+function sendAction(action) {
+  if (mode === "guest") {
+    if (hostConn && hostConn.open) hostConn.send({type: "action", action});
+    return;
+  }
+  // solo o anfitrión: aplicar localmente
+  if (engineAction(state, myId, action)) broadcast();
+}
+function hostApply(playerId, action) {
+  if (engineAction(state, playerId, action)) broadcast();
+}
+function scheduleAutomation() {
+  if (mode === "guest" || !state) return;
+  clearTimeout(botTimer); clearTimeout(resolveTimer);
+  if (state.phase === "resolving" || state.phase === "resolving-decision") {
+    const toDecision = state.phase === "resolving-decision";
+    resolveTimer = setTimeout(() => {
+      if (state.phase !== "resolving" && state.phase !== "resolving-decision") return;
+      if (toDecision && state.pending) state.phase = "decision";
+      else endTurn(state);
+      broadcast();
+    }, 1250);
+    return;
+  }
+  if (state.phase === "roll" && cur(state).isBot) {
+    const id = cur(state).id;
+    botTimer = setTimeout(() => hostApply(id, {type: "roll"}), 1000);
+  } else if (state.phase === "decision" && state.pending) {
+    const p = byId(state, state.pending.playerId);
+    if (p && p.isBot) botTimer = setTimeout(() => hostApply(p.id, {type: "choose", optionId: botChoice(state, p)}), 1100);
+  }
+}
+
+/* ================= Chat ================= */
+function addChatLocal(msg) {
+  if (!state) return;
+  state.chat.push(msg);
+  if (state.chat.length > 60) state.chat.shift();
+  renderChat();
+}
+function sendChat(text) {
+  text = text.trim().slice(0, 200);
+  if (!text || !state) return;
+  if (mode === "guest") { if (hostConn && hostConn.open) hostConn.send({type: "chat", text}); return; }
+  const me = byId(state, myId);
+  const msg = {name: me ? me.name : "Yo", color: me ? me.color : "#333", text};
+  addChatLocal(msg);
+  if (mode === "host") guestConns.forEach(c => { try { c.send({type: "chat", msg}); } catch (e) {} });
+  if (mode === "solo" && Math.random() < 0.6) {
+    const bots = state.players.filter(p => p.isBot);
+    const bot = bots[Math.floor(Math.random() * bots.length)];
+    setTimeout(() => addChatLocal({name: bot.name, color: bot.color,
+      text: BOT_LINES[Math.floor(Math.random() * BOT_LINES.length)]}), 900);
+  }
+}
+function hostChat(playerId, text) {
+  const p = byId(state, playerId);
+  if (!p) return;
+  const msg = {name: p.name, color: p.color, text: String(text).slice(0, 200)};
+  addChatLocal(msg);
+  guestConns.forEach(c => { try { c.send({type: "chat", msg}); } catch (e) {} });
+}
+
+/* ================= PeerJS: crear / unirse a sala ================= */
+const PEER_PREFIX = "isla-estrellas-";
+function makeCode() {
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+function peerAvailable() { return typeof Peer !== "undefined"; }
+function myName() {
+  const n = $("input-name").value.trim().slice(0, 16);
+  return n || "Jugador";
+}
+function setHomeError(text) { $("home-error").textContent = text || ""; }
+
+function createRoom() {
+  if (!peerAvailable()) { setHomeError("No se pudo cargar el sistema multiplayer. Revisa tu internet e inténtalo de nuevo."); return; }
+  setHomeError("");
+  $("btn-create").disabled = true;
+  roomCode = makeCode();
+  peer = new Peer(PEER_PREFIX + roomCode.toLowerCase());
+  peer.on("open", () => {
+    mode = "host"; myId = "p1";
+    state = freshState([newPlayer(myId, myName(), false)]);
+    showLobby(); broadcast();
+    toast("Sala creada. Comparte el código 🎉");
+  });
+  peer.on("connection", conn => {
+    conn.on("open", () => {
+      const name = String((conn.metadata && conn.metadata.name) || "Invitado").slice(0, 16);
+      if (!state || state.phase !== "lobby") { conn.send({type:"error", text:"La partida ya empezó. Pide que te inviten a una sala nueva."}); setTimeout(() => conn.close(), 400); return; }
+      if (state.players.length >= 4) { conn.send({type:"error", text:"La sala ya está llena (4 jugadores)."}); setTimeout(() => conn.close(), 400); return; }
+      const id = "p" + Math.random().toString(36).slice(2, 8);
+      const player = newPlayer(id, name, false);
+      player.color = COLORS[state.players.length % COLORS.length];
+      state.players.push(player);
+      guestConns.set(id, conn);
+      conn.send({type: "welcome", playerId: id, code: roomCode});
+      sysChat(state, `👋 ${name} se unió a la sala.`);
+      logMsg(state, `👋 ${name} se unió a la sala.`);
+      broadcast();
+      conn.on("data", data => {
+        if (!data) return;
+        if (data.type === "action") hostApply(id, data.action);
+        else if (data.type === "chat") hostChat(id, data.text);
+      });
+      conn.on("close", () => handleGuestLeave(id));
+      conn.on("error", () => handleGuestLeave(id));
+    });
+  });
+  peer.on("error", err => {
+    $("btn-create").disabled = false;
+    if (err.type === "unavailable-id") { createRoom(); return; } // código ocupado: probar otro
+    if (mode !== "host") setHomeError("No se pudo crear la sala. Revisa tu internet e inténtalo de nuevo.");
   });
 }
-function select(it) {
-  cur = it; $('msg').value = it.text; $('detail').hidden = false;
-  $('info').textContent = 'Recibido ' + fmt(it.created) + '. El original queda guardado aunque edites.';
-  resetDel(); renderList(); $('detail').scrollIntoView({ behavior: 'smooth' });
-}
-async function refresh(id) {
-  items = await listMessages();
-  if (cur && !items.find(i => i.id === cur.id)) { cur = null; $('detail').hidden = true; }
-  renderList();
-  const it = id && items.find(i => i.id === id); if (it) select(it);
-}
-function resetDel() { clearTimeout(armTimer); const d = $('del'); d.classList.remove('arm'); d.textContent = 'Eliminar'; }
-
-function chatgptIntent(t) {
-  return 'intent:#Intent;action=android.intent.action.SEND;type=text/plain;package=com.openai.chatgpt;S.android.intent.extra.TEXT=' + encodeURIComponent(t) + ';end';
-}
-$('send').onclick = () => {
-  const t = $('msg').value; if (!t.trim()) return banner('El mensaje está vacío.', 'warn');
-  const u = chatgptIntent(t);
-  if (u.length > 7000) return banner('El texto es demasiado largo para este método. Usa Compartir… y elige ChatGPT.', 'warn');
-  banner('Abriendo ChatGPT. Si no se abre, usa Compartir….');
-  location.href = u;
-};
-$('share').onclick = async () => {
-  const t = $('msg').value; if (!t.trim()) return;
-  if (!navigator.share) return banner('Este navegador no tiene Compartir. Usa Copiar.', 'warn');
-  try { await navigator.share({ text: t }); } catch (e) { if (e.name !== 'AbortError') banner('No se pudo compartir: ' + e.message, 'err'); }
-};
-$('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('msg').value); banner('Copiado.'); } catch (e) { banner('No se pudo copiar. Mantén pulsado el texto para copiarlo.', 'warn'); }
-};
-$('restore').onclick = () => { if (cur) { $('msg').value = cur.text; banner('Texto original restaurado.'); } };
-$('del').onclick = async () => {
-  const d = $('del');
-  if (!d.classList.contains('arm')) { d.classList.add('arm'); d.textContent = 'Toca otra vez para eliminar'; armTimer = setTimeout(resetDel, 3000); return; }
-  await deleteMessage(cur.id); resetDel(); banner('Mensaje eliminado.'); refresh();
-};
-$('test').onclick = async () => {
-  const r = await saveShared({ text: 'Mensaje de prueba de Sala IA. Si ves esto en ChatGPT, el puente funciona.' });
-  banner(r.duplicate ? 'Ya estaba en la bandeja; no se duplicó.' : 'Mensaje de prueba añadido.', r.duplicate ? 'warn' : '');
-  refresh(r.id);
-};
-
-(async () => {
-  if ('serviceWorker' in navigator) {
-    try { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; } catch (e) {}
+function handleGuestLeave(id) {
+  if (!state || !guestConns.has(id)) return;
+  guestConns.delete(id);
+  const p = byId(state, id);
+  if (!p) return;
+  if (state.phase === "lobby") {
+    state.players = state.players.filter(pl => pl.id !== id);
+    state.players.forEach((pl, i) => pl.color = COLORS[i % COLORS.length]);
+    sysChat(state, `👋 ${p.name} salió de la sala.`);
+  } else {
+    p.connected = false; p.isBot = true; // un bot toma su lugar para que la partida siga
+    sysChat(state, `📴 ${p.name} se desconectó. Un bot jugará en su lugar.`);
+    logMsg(state, `📴 ${p.name} se desconectó; un bot toma su lugar.`);
   }
-  const ok = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
-  $('chip').textContent = ok ? 'Listo para recibir' : 'Recarga una vez'; $('chip').className = ok ? 'ok' : '';
-  const q = new URLSearchParams(location.search);
-  const id = q.get('new') || q.get('dup');
-  if (q.has('new')) banner('Mensaje recibido.');
-  if (q.has('dup')) banner('Ya estaba en la bandeja; no se duplicó.', 'warn');
-  if (q.has('error')) banner('No se pudo recibir el mensaje (¿estaba vacío?).', 'err');
-  if (q.toString()) history.replaceState(null, '', location.pathname);
-  refresh(id);
-})();
+  broadcast();
+}
+function joinRoom(code) {
+  if (!peerAvailable()) { setHomeError("No se pudo cargar el sistema multiplayer. Revisa tu internet e inténtalo de nuevo."); return; }
+  code = code.trim().toUpperCase();
+  if (code.length !== 6) { setHomeError("El código debe tener 6 caracteres."); return; }
+  setHomeError("");
+  $("btn-join").disabled = true;
+  roomCode = code;
+  peer = new Peer();
+  peer.on("open", () => {
+    hostConn = peer.connect(PEER_PREFIX + code.toLowerCase(), {metadata: {name: myName()}, reliable: true});
+    const timeout = setTimeout(() => {
+      if (mode !== "guest") { setHomeError("No se encontró esa sala. Revisa el código y que el anfitrión tenga la sala abierta."); $("btn-join").disabled = false; }
+    }, 12000);
+    hostConn.on("data", data => {
+      if (!data) return;
+      if (data.type === "welcome") {
+        clearTimeout(timeout);
+        mode = "guest"; myId = data.playerId; roomCode = data.code || code;
+        toast("¡Te uniste a la sala! 🎉");
+      } else if (data.type === "state") {
+        state = data.state;
+        if (state.phase === "lobby") showLobby(); else showGame();
+        render();
+      } else if (data.type === "chat") {
+        addChatLocal(data.msg);
+      } else if (data.type === "error") {
+        setHomeError(data.text); $("btn-join").disabled = false;
+      }
+    });
+    hostConn.on("close", () => {
+      if (mode === "guest") {
+        toast("📴 Se perdió la conexión con el anfitrión.");
+        sysChat(state || {chat: []}, "📴 Se perdió la conexión con el anfitrión.");
+        if (state) renderChat();
+      }
+    });
+    hostConn.on("error", () => {
+      if (mode !== "guest") { setHomeError("No se pudo conectar con la sala. Revisa el código e inténtalo de nuevo."); $("btn-join").disabled = false; }
+    });
+  });
+  peer.on("error", err => {
+    if (mode !== "guest") {
+      setHomeError(err.type === "peer-unavailable"
+        ? "No se encontró esa sala. Revisa el código y que el anfitrión tenga la sala abierta."
+        : "Hubo un problema de conexión. Inténtalo de nuevo.");
+      $("btn-join").disabled = false;
+    }
+  });
+}
+function startSolo() {
+  const bots = parseInt($("select-bots").value, 10);
+  mode = "solo"; myId = "p1"; roomCode = "";
+  const players = [newPlayer(myId, myName(), false)];
+  for (let i = 0; i < bots; i++) players.push(newPlayer("bot" + (i + 1), BOT_NAMES[i], true));
+  state = freshState(players);
+  engineAction(state, myId, {type: "start"});
+  showGame(); broadcast();
+}
+function leaveAll() {
+  try { if (peer) peer.destroy(); } catch (e) {}
+  location.href = location.pathname;
+}
+
+/* ================= Interfaz ================= */
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+let toastTimer = null;
+function toast(text) {
+  document.querySelectorAll(".toast").forEach(el => el.remove());
+  const el = document.createElement("div");
+  el.className = "toast"; el.textContent = text;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 3400);
+}
+function showOnly(id) {
+  ["screen-home", "screen-lobby", "screen-game"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  $("chat-bar").classList.toggle("hidden", id === "screen-home");
+}
+function showLobby() { showOnly("screen-lobby"); }
+function showGame() { showOnly("screen-game"); }
+
+function buildBoard() {
+  const board = $("board");
+  board.innerHTML = "";
+  TILES.forEach((tile, i) => {
+    const [c, r] = TILE_POS[i];
+    const div = document.createElement("div");
+    div.className = "tile " + tile.t;
+    div.style.gridColumn = c; div.style.gridRow = r;
+    div.title = tile.name;
+    div.innerHTML = `<span class="tnum">${i}</span><span>${tile.icon}</span><div class="tokens" id="tokens-${i}"></div>`;
+    board.appendChild(div);
+  });
+  const center = document.createElement("div");
+  center.className = "center";
+  center.innerHTML = `
+    <div class="island">🏝️⭐</div>
+    <div class="turn-banner" id="turn-banner"></div>
+    <div class="goal" id="goal-line"></div>
+    <div class="dice" id="dice">🎲</div>
+    <button class="btn-primary" id="btn-roll">🎲 Tirar el dado</button>`;
+  board.appendChild(center);
+  $("btn-roll").addEventListener("click", () => sendAction({type: "roll"}));
+}
+
+let lastDiceShown = null;
+function render() {
+  if (!state) return;
+  if (state.phase === "lobby") { renderLobby(); return; }
+  showGame();
+  $("game-code").textContent = roomCode ? "Sala " + roomCode : "Modo solo";
+  // Tarjetas de jugadores
+  $("players-bar").innerHTML = state.players.map((p, i) => `
+    <div class="pchip ${i === state.turn && state.phase !== "finished" ? "turn" : ""} ${p.connected ? "" : "off"}">
+      <div class="pname"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.id === myId ? " (tú)" : ""}${p.isBot ? " 🤖" : ""}</div>
+      <div class="stats">⭐ ${p.stars}/${STAR_GOAL} · ✨ ${p.fragments}/3<br>🪙 ${p.coins} · 🛡️ ${p.shields} · 🍀 ${p.charms}</div>
+    </div>`).join("");
+  // Fichas en el tablero
+  TILES.forEach((_, i) => { const el = $("tokens-" + i); if (el) el.innerHTML = ""; });
+  state.players.forEach(p => {
+    const el = $("tokens-" + p.pos);
+    if (el) {
+      const tok = document.createElement("div");
+      tok.className = "token"; tok.style.background = p.color;
+      tok.textContent = p.name.charAt(0).toUpperCase(); tok.title = p.name;
+      el.appendChild(tok);
+    }
+  });
+  // Centro: turno, dado y botón
+  const current = cur(state);
+  const banner = $("turn-banner"), goal = $("goal-line"), dice = $("dice"), rollBtn = $("btn-roll");
+  goal.textContent = `Ronda ${Math.min(state.round, MAX_ROUNDS)}/${MAX_ROUNDS} · Meta: ${STAR_GOAL} ⭐`;
+  if (state.dice !== lastDiceShown) {
+    lastDiceShown = state.dice;
+    dice.textContent = state.dice || "🎲";
+    if (state.dice) { dice.classList.remove("rolling"); void dice.offsetWidth; dice.classList.add("rolling"); }
+  }
+  if (state.phase === "finished") {
+    const w = byId(state, state.winnerId);
+    banner.textContent = w ? `🏆 ¡Ganó ${w.name}!` : "🏆 Fin de la partida";
+    rollBtn.classList.add("hidden");
+  } else if (state.phase === "roll") {
+    banner.textContent = current.id === myId ? "🎲 ¡Es tu turno!" : `Turno de ${current.name}${current.isBot ? " 🤖" : ""}`;
+    rollBtn.classList.toggle("hidden", current.id !== myId);
+    rollBtn.disabled = false;
+  } else if (state.phase === "decision" && state.pending) {
+    const p = byId(state, state.pending.playerId);
+    banner.textContent = p && p.id === myId ? "🤔 Te toca elegir" : `🤔 ${p ? p.name : ""} está eligiendo…`;
+    rollBtn.classList.add("hidden");
+  } else {
+    banner.textContent = `🎲 ${current.name} avanza…`;
+    rollBtn.classList.add("hidden");
+  }
+  // Registro
+  const log = $("log");
+  log.innerHTML = state.log.slice(-14).map(l => `<div>${esc(l)}</div>`).join("");
+  log.scrollTop = log.scrollHeight;
+  renderChat();
+  renderModal();
+}
+function renderLobby() {
+  showLobby();
+  $("lobby-code").textContent = roomCode || "------";
+  $("lobby-count").textContent = state.players.length;
+  $("lobby-players").innerHTML = state.players.map((p, i) => `
+    <li><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.id === myId ? " (tú)" : ""}
+    <span class="tag">${i === 0 ? "Anfitrión 👑" : p.isBot ? "Bot 🤖" : "Invitado"}</span></li>`).join("");
+  const isHost = mode === "host";
+  $("lobby-host-tools").classList.toggle("hidden", !isHost);
+  $("btn-start").classList.toggle("hidden", !isHost);
+  $("btn-start").disabled = state.players.length < 2;
+  $("lobby-hint").textContent = isHost
+    ? (state.players.length < 2 ? "Espera a que se una alguien o añade un bot para poder empezar." : "Cuando estén todos, pulsa «¡Empezar la partida!»")
+    : "Esperando a que el anfitrión empiece la partida…";
+  $("btn-add-bot").disabled = state.players.length >= 4;
+  $("btn-remove-bot").disabled = !state.players.some(p => p.isBot);
+  renderChat();
+}
+function renderModal() {
+  const overlay = $("overlay"), modal = $("modal");
+  if (state.phase === "finished") {
+    const w = byId(state, state.winnerId);
+    const standings = [...state.players].sort((a, b) => b.stars - a.stars || b.coins - a.coins)
+      .map((p, i) => `<li>${["🥇","🥈","🥉","4️⃣"][i]} <b>${esc(p.name)}</b> — ⭐ ${p.stars} · 🪙 ${p.coins}</li>`).join("");
+    modal.innerHTML = `
+      <div class="winner-emoji">🏆</div>
+      <h2 style="text-align:center">${w ? "¡Ganó " + esc(w.name) + "!" : "Fin de la partida"}</h2>
+      <ul style="line-height:1.7">${standings}</ul>
+      ${(mode === "solo" || mode === "host") ? `<button class="btn-primary" id="btn-rematch">🔁 Revancha</button><div style="height:10px"></div>` : `<p class="hint">El anfitrión puede iniciar una revancha.</p>`}
+      <button id="btn-menu" style="width:100%">Volver al inicio</button>`;
+    overlay.classList.remove("hidden");
+    const rematch = $("btn-rematch");
+    if (rematch) rematch.addEventListener("click", () => { overlay.classList.add("hidden"); sendAction({type: "rematch"}); });
+    $("btn-menu").addEventListener("click", leaveAll);
+    return;
+  }
+  if (state.phase === "decision" && state.pending && state.pending.playerId === myId) {
+    const pend = state.pending;
+    modal.innerHTML = `<h2>${esc(pend.title)}</h2><p>${esc(pend.text)}</p>` +
+      pend.options.map(o => `<button class="option-btn" data-opt="${esc(o.id)}" ${o.disabled ? "disabled" : ""}>${esc(o.label)}<small>${esc(o.desc || "")}</small></button>`).join("");
+    overlay.classList.remove("hidden");
+    modal.querySelectorAll("[data-opt]").forEach(btn =>
+      btn.addEventListener("click", () => { overlay.classList.add("hidden"); sendAction({type: "choose", optionId: btn.dataset.opt}); }));
+    return;
+  }
+  overlay.classList.add("hidden");
+}
+function renderChat() {
+  if (!state) return;
+  const box = $("chat-msgs");
+  const wasOpen = $("chat-box").classList.contains("open");
+  box.innerHTML = state.chat.map(m => m.sys
+    ? `<div class="sys">${esc(m.text)}</div>`
+    : `<div><span class="who" style="color:${esc(m.color || "#333")}">${esc(m.name)}:</span> ${esc(m.text)}</div>`).join("");
+  box.scrollTop = box.scrollHeight;
+  if (state.chat.length > seenChatCount && !wasOpen) {
+    unreadChat = Math.min(unreadChat + (state.chat.length - seenChatCount), 99);
+    const badge = $("chat-badge");
+    badge.textContent = unreadChat; badge.classList.remove("hidden");
+  }
+  seenChatCount = state.chat.length;
+}
+
+/* ================= Eventos de la pantalla inicial y sala ================= */
+function copyText(text, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => toast(text));
+  } else toast(text);
+}
+function init() {
+  buildBoard();
+  const params = new URLSearchParams(location.search);
+  const sala = params.get("sala");
+  if (sala) { $("input-code").value = sala.toUpperCase().slice(0, 6); toast("Código cargado. Escribe tu nombre y pulsa «Unirme»."); }
+  const savedName = localStorage.getItem("isla-nombre");
+  if (savedName) $("input-name").value = savedName;
+  $("input-name").addEventListener("change", e => localStorage.setItem("isla-nombre", e.target.value.trim()));
+
+  $("btn-create").addEventListener("click", createRoom);
+  $("btn-join").addEventListener("click", () => joinRoom($("input-code").value));
+  $("btn-solo").addEventListener("click", startSolo);
+  $("btn-copy-code").addEventListener("click", () => copyText(roomCode, "Código copiado 📋"));
+  $("btn-copy-link").addEventListener("click", () =>
+    copyText(location.origin + location.pathname + "?sala=" + roomCode, "Enlace copiado 🔗"));
+  $("btn-add-bot").addEventListener("click", () => {
+    if (mode !== "host" || state.players.length >= 4) return;
+    const used = state.players.filter(p => p.isBot).length;
+    const bot = newPlayer("bot" + Math.random().toString(36).slice(2, 7), BOT_NAMES[used % BOT_NAMES.length], true);
+    bot.color = COLORS[state.players.length % COLORS.length];
+    state.players.push(bot);
+    sysChat(state, `🤖 ${bot.name} se unió a la sala.`);
+    broadcast();
+  });
+  $("btn-remove-bot").addEventListener("click", () => {
+    if (mode !== "host") return;
+    const idx = state.players.map(p => p.isBot).lastIndexOf(true);
+    if (idx > 0) { state.players.splice(idx, 1); state.players.forEach((p, i) => p.color = COLORS[i % COLORS.length]); broadcast(); }
+  });
+  $("btn-start").addEventListener("click", () => sendAction({type: "start"}));
+  $("btn-leave-lobby").addEventListener("click", leaveAll);
+  $("btn-leave-game").addEventListener("click", leaveAll);
+
+  // Chat
+  const quick = ["👋 ¡Hola!", "😂", "🎲 ¡Buena tirada!", "⭐ ¡Esa estrella es mía!", "🍀 ¡Suerte!", "🏝️ ¡Qué bonita isla!"];
+  $("chat-quick").innerHTML = quick.map(q => `<button type="button">${q}</button>`).join("");
+  $("chat-quick").querySelectorAll("button").forEach(b =>
+    b.addEventListener("click", () => sendChat(b.textContent)));
+  $("chat-head").addEventListener("click", () => {
+    const box = $("chat-box");
+    box.classList.toggle("open");
+    $("chat-arrow").textContent = box.classList.contains("open") ? "▼" : "▲";
+    if (box.classList.contains("open")) { unreadChat = 0; $("chat-badge").classList.add("hidden"); renderChat(); }
+  });
+  $("chat-form").addEventListener("submit", e => {
+    e.preventDefault();
+    sendChat($("chat-input").value);
+    $("chat-input").value = "";
+  });
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+}
+document.addEventListener("DOMContentLoaded", init);
 </script>
 </body>
 </html>
