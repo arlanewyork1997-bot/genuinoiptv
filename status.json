@@ -1,0 +1,124 @@
+{
+ "updated_at": "2026-12-19T00:36:42.955843Z",
+ "reachable": true,
+ "overall": {
+  "state": "green",
+  "label": "Red bien",
+  "detail": "Bajada 3.70 Mbps · subida 0.16 Mbps · ping 24 ms"
+ },
+ "nodes": {
+  "antena": {
+   "state": "green",
+   "detail": "Ping 24 ms · pérdida 0%"
+  },
+  "router": {
+   "state": "green",
+   "detail": "Responde en la red local"
+  },
+  "mikrotik": {
+   "state": "green",
+   "detail": "CPU 28% · encendido 11h10m33s"
+  },
+  "mi_casa": {
+   "state": "green",
+   "detail": "Conectada"
+  },
+  "abuela": {
+   "state": "green",
+   "detail": "Conectada"
+  },
+  "dairon": {
+   "state": "green",
+   "detail": "Conectada"
+  },
+  "alejo": {
+   "state": "yellow",
+   "detail": "Sin conexión; cable de azotea pendiente"
+  }
+ },
+ "traffic": {
+  "up_kbps": 162.7,
+  "down_kbps": 3700.0,
+  "ping_ms": 24,
+  "loss_pct": 0,
+  "drops_delta": 0
+ },
+ "system": {
+  "cpu_pct": 28,
+  "free_memory": "30.5MiB",
+  "uptime": "11h10m33s"
+ },
+ "cards": [
+  {
+   "name": "Mi casa",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 25.0,
+   "down_kbps": 478.2
+  },
+  {
+   "name": "TV",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 8.5,
+   "down_kbps": 462.6
+  },
+  {
+   "name": "Lily",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 0.0,
+   "down_kbps": 0.0
+  },
+  {
+   "name": "PC de Rafael",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 16.2,
+   "down_kbps": 15.3
+  },
+  {
+   "name": "Celular de Rafael",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 0.0,
+   "down_kbps": 0.0
+  },
+  {
+   "name": "Abuela",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 125.4,
+   "down_kbps": 3200.0
+  },
+  {
+   "name": "Dairon",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 12.2,
+   "down_kbps": 6.2
+  },
+  {
+   "name": "Alejo",
+   "state": "yellow",
+   "detail": "Sin conexión; cable de azotea pendiente",
+   "up_kbps": 0.0,
+   "down_kbps": 0.0
+  }
+ ],
+ "history": [
+  {
+   "t": "2026-12-19T00:36:42.955843Z",
+   "down_kbps": 3700.0,
+   "up_kbps": 162.7,
+   "ping_ms": 24,
+   "cpu_pct": 28
+  }
+ ],
+ "alerts": [
+  {
+   "level": "yellow",
+   "text": "Alejo sigue sin conexión por el cable de azotea."
+  }
+ ]
+}

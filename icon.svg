@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#000000"/>
-  <rect x="86" y="238" width="340" height="196" rx="18" fill="#14532d"/>
-  <path d="M70 238 L120 150 H392 L442 238 Z" fill="#e0393e"/>
-  <path d="M120 150 L160 238 M196 150 L216 238 M256 150 V238 M316 150 L296 238 M392 150 L352 238" stroke="#ffd94d" stroke-width="14"/>
-  <rect x="126" y="286" width="110" height="92" rx="12" fill="#ffd94d"/>
-  <rect x="292" y="286" width="84" height="148" rx="12" fill="#241b00"/>
-  <circle cx="356" cy="364" r="10" fill="#ffd94d"/>
-  <circle cx="372" cy="118" r="72" fill="#f5b921" stroke="#ffd94d" stroke-width="12"/>
-  <text x="372" y="146" font-family="Arial, sans-serif" font-size="82" font-weight="900" fill="#5a3b00" text-anchor="middle">$</text>
-  <text x="150" y="122" font-size="72">🎲</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#070b12"/><path d="M256 120v92M256 300v44M140 390h232" stroke="#36557f" stroke-width="22" stroke-linecap="round"/><circle cx="256" cy="96" r="42" fill="#2ee66b"/><circle cx="256" cy="256" r="48" fill="#65c7ff"/><circle cx="140" cy="402" r="34" fill="#2ee66b"/><circle cx="256" cy="402" r="34" fill="#ffc933"/><circle cx="372" cy="402" r="34" fill="#2ee66b"/></svg>
