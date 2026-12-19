@@ -1,15 +1,15 @@
 {
- "updated_at": "2026-12-19T00:42:55.132368Z",
+ "updated_at": "2026-12-19T00:47:55.596574Z",
  "reachable": true,
  "overall": {
-  "state": "green",
-  "label": "Red bien",
-  "detail": "Bajada 3.10 Mbps · subida 0.31 Mbps · ping 25 ms"
+  "state": "yellow",
+  "label": "Tráfico saturado o justo",
+  "detail": "Bajada 11.10 Mbps · subida 0.48 Mbps · ping 26 ms"
  },
  "nodes": {
   "antena": {
    "state": "green",
-   "detail": "Ping 25 ms · pérdida 0%"
+   "detail": "Ping 26 ms · pérdida 0%"
   },
   "router": {
    "state": "green",
@@ -17,7 +17,7 @@
   },
   "mikrotik": {
    "state": "green",
-   "detail": "CPU 20% · encendido 11h16m45s"
+   "detail": "CPU 25% · encendido 11h21m45s"
   },
   "mi_casa": {
    "state": "green",
@@ -37,59 +37,59 @@
   }
  },
  "traffic": {
-  "up_kbps": 312.6,
-  "down_kbps": 3100.0,
-  "ping_ms": 25,
+  "up_kbps": 482.0,
+  "down_kbps": 11100.0,
+  "ping_ms": 26,
   "loss_pct": 0,
-  "drops_delta": 3947
+  "drops_delta": 14888
  },
  "system": {
-  "cpu_pct": 20,
+  "cpu_pct": 25,
   "free_memory": "30.6MiB",
-  "uptime": "11h16m45s"
+  "uptime": "11h21m45s"
  },
  "cards": [
   {
    "name": "Mi casa",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 10.1,
-   "down_kbps": 20.8
+   "up_kbps": 233.1,
+   "down_kbps": 9800.0
   },
   {
    "name": "TV",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 0.3,
-   "down_kbps": 0.3
+   "up_kbps": 224.8,
+   "down_kbps": 9900.0
   },
   {
    "name": "Lily",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 4.1,
+   "down_kbps": 6.7
+  },
+  {
+   "name": "PC de Rafael",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 4.1,
+   "down_kbps": 4.6
+  },
+  {
+   "name": "Celular de Rafael",
    "state": "green",
    "detail": "Conectada",
    "up_kbps": 0.0,
    "down_kbps": 0.0
   },
   {
-   "name": "PC de Rafael",
-   "state": "green",
-   "detail": "Conectada",
-   "up_kbps": 9.1,
-   "down_kbps": 15.8
-  },
-  {
-   "name": "Celular de Rafael",
-   "state": "green",
-   "detail": "Conectada",
-   "up_kbps": 0.6,
-   "down_kbps": 4.6
-  },
-  {
    "name": "Abuela",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 302.5,
-   "down_kbps": 3100.0
+   "up_kbps": 248.9,
+   "down_kbps": 1244.4
   },
   {
    "name": "Dairon",
@@ -127,9 +127,20 @@
    "up_kbps": 312.6,
    "ping_ms": 25,
    "cpu_pct": 20
+  },
+  {
+   "t": "2026-12-19T00:47:55.596574Z",
+   "down_kbps": 11100.0,
+   "up_kbps": 482.0,
+   "ping_ms": 26,
+   "cpu_pct": 25
   }
  ],
  "alerts": [
+  {
+   "level": "yellow",
+   "text": "Muchos descartes nuevos en las colas desde la muestra anterior."
+  },
   {
    "level": "yellow",
    "text": "Alejo sigue sin conexión por el cable de azotea."
