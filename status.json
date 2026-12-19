@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-19T02:18:05.097844Z",
+ "updated_at": "2026-12-19T03:22:56.055446Z",
  "reachable": true,
  "overall": {
   "state": "green",
   "label": "Red bien",
-  "detail": "Bajada 6.00 Mbps · subida 2.30 Mbps · ping 29 ms"
+  "detail": "Bajada 8.10 Mbps · subida 0.54 Mbps · ping 29 ms"
  },
  "nodes": {
   "antena": {
@@ -17,7 +17,7 @@
   },
   "mikrotik": {
    "state": "green",
-   "detail": "CPU 26% · encendido 12h51m55s"
+   "detail": "CPU 26% · encendido 13h56m46s"
   },
   "mi_casa": {
    "state": "green",
@@ -37,66 +37,66 @@
   }
  },
  "traffic": {
-  "up_kbps": 2300.0,
-  "down_kbps": 6000.0,
+  "up_kbps": 540.9,
+  "down_kbps": 8100.0,
   "ping_ms": 29,
   "loss_pct": 0,
-  "drops_delta": 2443
+  "drops_delta": 8137
  },
  "system": {
   "cpu_pct": 26,
-  "free_memory": "30.6MiB",
-  "uptime": "12h51m55s"
+  "free_memory": "30.7MiB",
+  "uptime": "13h56m46s"
  },
  "cards": [
   {
    "name": "Mi casa",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 1282.3,
-   "down_kbps": 2100.0
+   "up_kbps": 248.3,
+   "down_kbps": 417.8
   },
   {
    "name": "TV",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 4.6,
-   "down_kbps": 2000.0
+   "up_kbps": 0.1,
+   "down_kbps": 0.1
   },
   {
    "name": "Lily",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 1228.3,
-   "down_kbps": 20.9
+   "up_kbps": 203.8,
+   "down_kbps": 365.9
   },
   {
    "name": "PC de Rafael",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 13.1,
-   "down_kbps": 12.1
+   "up_kbps": 29.2,
+   "down_kbps": 35.1
   },
   {
    "name": "Celular de Rafael",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 6.5,
-   "down_kbps": 8.9
+   "up_kbps": 12.7,
+   "down_kbps": 14.2
   },
   {
    "name": "Abuela",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 1008.8,
-   "down_kbps": 2500.0
+   "up_kbps": 208.8,
+   "down_kbps": 7400.0
   },
   {
    "name": "Dairon",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 52.6,
-   "down_kbps": 1355.7
+   "up_kbps": 83.8,
+   "down_kbps": 248.8
   },
   {
    "name": "Alejo",
@@ -107,83 +107,6 @@
   }
  ],
  "history": [
-  {
-   "t": "2026-12-19T00:36:42.955843Z",
-   "down_kbps": 3700.0,
-   "up_kbps": 162.7,
-   "ping_ms": 24,
-   "cpu_pct": 28
-  },
-  {
-   "t": "2026-12-19T00:39:31.788889Z",
-   "down_kbps": 1560.2,
-   "up_kbps": 149.6,
-   "ping_ms": 25,
-   "cpu_pct": 17
-  },
-  {
-   "t": "2026-12-19T00:42:55.132368Z",
-   "down_kbps": 3100.0,
-   "up_kbps": 312.6,
-   "ping_ms": 25,
-   "cpu_pct": 20
-  },
-  {
-   "t": "2026-12-19T00:47:55.596574Z",
-   "down_kbps": 11100.0,
-   "up_kbps": 482.0,
-   "ping_ms": 26,
-   "cpu_pct": 25
-  },
-  {
-   "t": "2026-12-19T00:52:54.783995Z",
-   "down_kbps": 2500.0,
-   "up_kbps": 557.4,
-   "ping_ms": 67,
-   "cpu_pct": 30
-  },
-  {
-   "t": "2026-12-19T00:54:15.893846Z",
-   "down_kbps": 2700.0,
-   "up_kbps": 181.3,
-   "ping_ms": 24,
-   "cpu_pct": 20
-  },
-  {
-   "t": "2026-12-19T00:54:44.268685Z",
-   "down_kbps": 9200.0,
-   "up_kbps": 473.7,
-   "ping_ms": 22,
-   "cpu_pct": 46
-  },
-  {
-   "t": "2026-12-19T00:57:54.970230Z",
-   "down_kbps": 2900.0,
-   "up_kbps": 1133.5,
-   "ping_ms": 28,
-   "cpu_pct": 26
-  },
-  {
-   "t": "2026-12-19T01:02:55.041309Z",
-   "down_kbps": 1355.0,
-   "up_kbps": 346.5,
-   "ping_ms": 25,
-   "cpu_pct": 21
-  },
-  {
-   "t": "2026-12-19T01:07:53.231713Z",
-   "down_kbps": 704.4,
-   "up_kbps": 325.9,
-   "ping_ms": 22,
-   "cpu_pct": 18
-  },
-  {
-   "t": "2026-12-19T01:12:55.714849Z",
-   "down_kbps": 7800.0,
-   "up_kbps": 721.1,
-   "ping_ms": 32,
-   "cpu_pct": 22
-  },
   {
    "t": "2026-12-19T01:17:53.002407Z",
    "down_kbps": 1514.0,
@@ -258,6 +181,97 @@
    "t": "2026-12-19T02:18:05.097844Z",
    "down_kbps": 6000.0,
    "up_kbps": 2300.0,
+   "ping_ms": 29,
+   "cpu_pct": 26
+  },
+  {
+   "t": "2026-12-19T02:23:15.553001Z",
+   "down_kbps": 3600.0,
+   "up_kbps": 2400.0,
+   "ping_ms": 31,
+   "cpu_pct": 24
+  },
+  {
+   "t": "2026-12-19T02:27:55.446484Z",
+   "down_kbps": 4900.0,
+   "up_kbps": 2200.0,
+   "ping_ms": 32,
+   "cpu_pct": 23
+  },
+  {
+   "t": "2026-12-19T02:32:54.736336Z",
+   "down_kbps": 3200.0,
+   "up_kbps": 1255.2,
+   "ping_ms": 26,
+   "cpu_pct": 33
+  },
+  {
+   "t": "2026-12-19T02:38:29.926566Z",
+   "down_kbps": 10500.0,
+   "up_kbps": 564.7,
+   "ping_ms": 39,
+   "cpu_pct": 22
+  },
+  {
+   "t": "2026-12-19T02:42:55.828055Z",
+   "down_kbps": 5400.0,
+   "up_kbps": 440.4,
+   "ping_ms": 22,
+   "cpu_pct": 59
+  },
+  {
+   "t": "2026-12-19T02:47:55.161509Z",
+   "down_kbps": 797.2,
+   "up_kbps": 875.6,
+   "ping_ms": 29,
+   "cpu_pct": 32
+  },
+  {
+   "t": "2026-12-19T02:52:57.815629Z",
+   "down_kbps": 3100.0,
+   "up_kbps": 314.2,
+   "ping_ms": 23,
+   "cpu_pct": 17
+  },
+  {
+   "t": "2026-12-19T02:57:57.515172Z",
+   "down_kbps": 4000.0,
+   "up_kbps": 215.2,
+   "ping_ms": 23,
+   "cpu_pct": 22
+  },
+  {
+   "t": "2026-12-19T03:02:53.929749Z",
+   "down_kbps": 1353.9,
+   "up_kbps": 322.3,
+   "ping_ms": 43,
+   "cpu_pct": 51
+  },
+  {
+   "t": "2026-12-19T03:07:54.615021Z",
+   "down_kbps": 13400.0,
+   "up_kbps": 566.3,
+   "ping_ms": 19,
+   "cpu_pct": 51
+  },
+  {
+   "t": "2026-12-19T03:13:31.676369Z",
+   "down_kbps": 5900.0,
+   "up_kbps": 297.8,
+   "ping_ms": 27,
+   "cpu_pct": 45
+  },
+  {
+   "t": "2026-12-19T03:17:55.639519Z",
+   "down_kbps": 474.7,
+   "up_kbps": 397.8,
+   "ping_ms": 40,
+   "cpu_pct": 34
+  },
+  {
+   "t": "2026-12-19T03:22:56.055446Z",
+   "down_kbps": 8100.0,
+   "up_kbps": 540.9,
    "ping_ms": 29,
    "cpu_pct": 26
   }
