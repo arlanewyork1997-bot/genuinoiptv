@@ -1,15 +1,15 @@
 {
- "updated_at": "2026-12-19T04:27:59.349485Z",
+ "updated_at": "2026-12-19T04:42:58.892940Z",
  "reachable": true,
  "overall": {
   "state": "green",
   "label": "Red bien",
-  "detail": "Bajada 1.81 Mbps · subida 0.12 Mbps · ping 33 ms"
+  "detail": "Bajada 0.03 Mbps · subida 0.03 Mbps · ping 32 ms"
  },
  "nodes": {
   "antena": {
    "state": "green",
-   "detail": "Ping 33 ms · pérdida 0%"
+   "detail": "Ping 32 ms · pérdida 0%"
   },
   "router": {
    "state": "green",
@@ -17,7 +17,7 @@
   },
   "mikrotik": {
    "state": "green",
-   "detail": "CPU 17% · encendido 15h1m49s"
+   "detail": "CPU 16% · encendido 15h16m48s"
   },
   "mi_casa": {
    "state": "green",
@@ -37,24 +37,24 @@
   }
  },
  "traffic": {
-  "up_kbps": 121.5,
-  "down_kbps": 1814.2,
-  "ping_ms": 33,
+  "up_kbps": 27.4,
+  "down_kbps": 32.1,
+  "ping_ms": 32,
   "loss_pct": 0,
-  "drops_delta": 10729
+  "drops_delta": 6016
  },
  "system": {
-  "cpu_pct": 17,
-  "free_memory": "30.7MiB",
-  "uptime": "15h1m49s"
+  "cpu_pct": 16,
+  "free_memory": "30.1MiB",
+  "uptime": "15h16m48s"
  },
  "cards": [
   {
    "name": "Mi casa",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 39.1,
-   "down_kbps": 32.5
+   "up_kbps": 16.6,
+   "down_kbps": 22.9
   },
   {
    "name": "TV",
@@ -74,29 +74,29 @@
    "name": "PC de Rafael",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 17.0,
-   "down_kbps": 17.1
+   "up_kbps": 16.1,
+   "down_kbps": 22.5
   },
   {
    "name": "Celular de Rafael",
-   "state": "green",
-   "detail": "Conectada",
-   "up_kbps": 16.9,
-   "down_kbps": 10.6
+   "state": "yellow",
+   "detail": "Sin confirmar",
+   "up_kbps": 0.0,
+   "down_kbps": 0.0
   },
   {
    "name": "Abuela",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 82.4,
-   "down_kbps": 1776.5
+   "up_kbps": 8.2,
+   "down_kbps": 8.8
   },
   {
    "name": "Dairon",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 0.0,
-   "down_kbps": 0.0
+   "up_kbps": 2.2,
+   "down_kbps": 0.3
   },
   {
    "name": "Alejo",
@@ -107,27 +107,6 @@
   }
  ],
  "history": [
-  {
-   "t": "2026-12-19T02:32:54.736336Z",
-   "down_kbps": 3200.0,
-   "up_kbps": 1255.2,
-   "ping_ms": 26,
-   "cpu_pct": 33
-  },
-  {
-   "t": "2026-12-19T02:38:29.926566Z",
-   "down_kbps": 10500.0,
-   "up_kbps": 564.7,
-   "ping_ms": 39,
-   "cpu_pct": 22
-  },
-  {
-   "t": "2026-12-19T02:42:55.828055Z",
-   "down_kbps": 5400.0,
-   "up_kbps": 440.4,
-   "ping_ms": 22,
-   "cpu_pct": 59
-  },
   {
    "t": "2026-12-19T02:47:55.161509Z",
    "down_kbps": 797.2,
@@ -274,6 +253,27 @@
    "up_kbps": 121.5,
    "ping_ms": 33,
    "cpu_pct": 17
+  },
+  {
+   "t": "2026-12-19T04:32:54.454913Z",
+   "down_kbps": 3300.0,
+   "up_kbps": 225.9,
+   "ping_ms": 30,
+   "cpu_pct": 10
+  },
+  {
+   "t": "2026-12-19T04:37:55.894749Z",
+   "down_kbps": 15300.0,
+   "up_kbps": 655.4,
+   "ping_ms": 20,
+   "cpu_pct": 49
+  },
+  {
+   "t": "2026-12-19T04:42:58.892940Z",
+   "down_kbps": 32.1,
+   "up_kbps": 27.4,
+   "ping_ms": 32,
+   "cpu_pct": 16
   }
  ],
  "alerts": [
