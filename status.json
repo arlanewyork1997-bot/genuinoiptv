@@ -1,53 +1,111 @@
 {
- "updated_at": "2026-12-19T02:07:53.758890Z",
- "reachable": false,
+ "updated_at": "2026-12-19T02:18:05.097844Z",
+ "reachable": true,
  "overall": {
-  "state": "yellow",
-  "label": "Sin confirmación",
-  "detail": "No se pudo entrar al MikroTik; puede estar apagada la PC puente."
+  "state": "green",
+  "label": "Red bien",
+  "detail": "Bajada 6.00 Mbps · subida 2.30 Mbps · ping 29 ms"
  },
  "nodes": {
   "antena": {
-   "state": "yellow",
-   "detail": "Sin confirmación"
+   "state": "green",
+   "detail": "Ping 29 ms · pérdida 0%"
   },
   "router": {
-   "state": "yellow",
-   "detail": "Sin confirmación"
+   "state": "green",
+   "detail": "Responde en la red local"
   },
   "mikrotik": {
-   "state": "yellow",
-   "detail": "Sin confirmación"
+   "state": "green",
+   "detail": "CPU 26% · encendido 12h51m55s"
   },
   "mi_casa": {
-   "state": "yellow",
-   "detail": "Sin confirmación"
+   "state": "green",
+   "detail": "Conectada"
   },
   "abuela": {
-   "state": "yellow",
-   "detail": "Sin confirmación"
+   "state": "green",
+   "detail": "Conectada"
   },
   "dairon": {
-   "state": "yellow",
-   "detail": "Sin confirmación"
+   "state": "green",
+   "detail": "Conectada"
   },
   "alejo": {
    "state": "yellow",
-   "detail": "Sin confirmación"
+   "detail": "Sin conexión; cable de azotea pendiente"
   }
  },
  "traffic": {
-  "up_kbps": null,
-  "down_kbps": null,
-  "ping_ms": null,
-  "loss_pct": null
+  "up_kbps": 2300.0,
+  "down_kbps": 6000.0,
+  "ping_ms": 29,
+  "loss_pct": 0,
+  "drops_delta": 2443
  },
  "system": {
-  "cpu_pct": null,
-  "free_memory": null,
-  "uptime": null
+  "cpu_pct": 26,
+  "free_memory": "30.6MiB",
+  "uptime": "12h51m55s"
  },
- "cards": [],
+ "cards": [
+  {
+   "name": "Mi casa",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 1282.3,
+   "down_kbps": 2100.0
+  },
+  {
+   "name": "TV",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 4.6,
+   "down_kbps": 2000.0
+  },
+  {
+   "name": "Lily",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 1228.3,
+   "down_kbps": 20.9
+  },
+  {
+   "name": "PC de Rafael",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 13.1,
+   "down_kbps": 12.1
+  },
+  {
+   "name": "Celular de Rafael",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 6.5,
+   "down_kbps": 8.9
+  },
+  {
+   "name": "Abuela",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 1008.8,
+   "down_kbps": 2500.0
+  },
+  {
+   "name": "Dairon",
+   "state": "green",
+   "detail": "Conectada",
+   "up_kbps": 52.6,
+   "down_kbps": 1355.7
+  },
+  {
+   "name": "Alejo",
+   "state": "yellow",
+   "detail": "Sin conexión; cable de azotea pendiente",
+   "up_kbps": 0.0,
+   "down_kbps": 0.0
+  }
+ ],
  "history": [
   {
    "t": "2026-12-19T00:36:42.955843Z",
@@ -195,12 +253,19 @@
    "up_kbps": 2300.0,
    "ping_ms": 29,
    "cpu_pct": 24
+  },
+  {
+   "t": "2026-12-19T02:18:05.097844Z",
+   "down_kbps": 6000.0,
+   "up_kbps": 2300.0,
+   "ping_ms": 29,
+   "cpu_pct": 26
   }
  ],
  "alerts": [
   {
    "level": "yellow",
-   "text": "Sin confirmación: puede estar apagada la PC puente. La red puede seguir funcionando."
+   "text": "Alejo sigue sin conexión por el cable de azotea."
   }
  ]
 }
