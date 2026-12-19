@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-19T00:39:31.788889Z",
+ "updated_at": "2026-12-19T00:42:55.132368Z",
  "reachable": true,
  "overall": {
   "state": "green",
   "label": "Red bien",
-  "detail": "Bajada 1.56 Mbps · subida 0.15 Mbps · ping 25 ms"
+  "detail": "Bajada 3.10 Mbps · subida 0.31 Mbps · ping 25 ms"
  },
  "nodes": {
   "antena": {
@@ -17,7 +17,7 @@
   },
   "mikrotik": {
    "state": "green",
-   "detail": "CPU 17% · encendido 11h13m21s"
+   "detail": "CPU 20% · encendido 11h16m45s"
   },
   "mi_casa": {
    "state": "green",
@@ -37,31 +37,31 @@
   }
  },
  "traffic": {
-  "up_kbps": 149.6,
-  "down_kbps": 1560.2,
+  "up_kbps": 312.6,
+  "down_kbps": 3100.0,
   "ping_ms": 25,
   "loss_pct": 0,
-  "drops_delta": 4744
+  "drops_delta": 3947
  },
  "system": {
-  "cpu_pct": 17,
+  "cpu_pct": 20,
   "free_memory": "30.6MiB",
-  "uptime": "11h13m21s"
+  "uptime": "11h16m45s"
  },
  "cards": [
   {
    "name": "Mi casa",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 56.4,
-   "down_kbps": 1477.0
+   "up_kbps": 10.1,
+   "down_kbps": 20.8
   },
   {
    "name": "TV",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 2.6,
-   "down_kbps": 1422.1
+   "up_kbps": 0.3,
+   "down_kbps": 0.3
   },
   {
    "name": "Lily",
@@ -74,29 +74,29 @@
    "name": "PC de Rafael",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 47.9,
-   "down_kbps": 44.7
+   "up_kbps": 9.1,
+   "down_kbps": 15.8
   },
   {
    "name": "Celular de Rafael",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 5.8,
-   "down_kbps": 10.1
+   "up_kbps": 0.6,
+   "down_kbps": 4.6
   },
   {
    "name": "Abuela",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 80.3,
-   "down_kbps": 73.2
+   "up_kbps": 302.5,
+   "down_kbps": 3100.0
   },
   {
    "name": "Dairon",
    "state": "green",
    "detail": "Conectada",
-   "up_kbps": 12.8,
-   "down_kbps": 9.9
+   "up_kbps": 0.0,
+   "down_kbps": 0.0
   },
   {
    "name": "Alejo",
@@ -120,6 +120,13 @@
    "up_kbps": 149.6,
    "ping_ms": 25,
    "cpu_pct": 17
+  },
+  {
+   "t": "2026-12-19T00:42:55.132368Z",
+   "down_kbps": 3100.0,
+   "up_kbps": 312.6,
+   "ping_ms": 25,
+   "cpu_pct": 20
   }
  ],
  "alerts": [
