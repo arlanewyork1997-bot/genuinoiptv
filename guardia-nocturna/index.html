@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardia nocturna: defensa del centro de datos</title>
+<style>
+:root{--bg:#14233b;--panel:#1d3150;--line:#35507a;--txt:#e8eef8;--dim:#9fb2d1;--luz:#ffb547;--mal:#ff6b6b;--ok:#6fd6c4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,sans-serif;padding:16px;max-width:1100px;margin:auto}
+h1{margin:0;font-size:1.7rem;color:var(--luz)}
+header p{margin:4px 0 12px;color:var(--dim)}
+main{display:grid;grid-template-columns:300px 1fr;gap:16px}
+@media(max-width:700px){main{grid-template-columns:1fr}}
+.srv{background:var(--panel);border-left:6px solid var(--ok);border-bottom:2px solid var(--line);padding:8px 10px}
+.srv.mal{border-left-color:var(--mal)}.srv.off{border-left-color:var(--dim);opacity:.6}
+.bar{height:5px;background:var(--line);margin:3px 0}.bar i{display:block;height:100%;background:var(--luz)}
+pre{background:#0d1828;height:60vh;overflow:auto;white-space:pre-wrap;margin:0;padding:12px;font:13px/1.5 ui-monospace,Consolas,monospace}
+input{font:14px ui-monospace,Consolas,monospace;padding:10px;background:var(--panel);color:var(--txt);border:1px solid var(--line)}
+#cmd{width:100%;margin-top:6px}
+button{padding:8px 12px;margin:0 6px 8px 0;background:var(--luz);color:#14233b;border:0;font-weight:600;cursor:pointer}
+</style></head><body>
+<header><h1>Guardia nocturna</h1><p id="hud"></p>
+<input id="seed" value="42" size="8" aria-label="Semilla">
+<button onclick="nuevo()">Nueva partida</button>
+<button onclick="copiar(game.instrucciones()+'\n\n'+game.exec('status'))">Copiar instrucciones para la IA</button>
+<button onclick="copiar(ultimo)">Copiar última respuesta</button></header>
+<main><section id="rack"></section>
+<section><pre id="term" aria-live="polite"></pre>
+<input id="cmd" placeholder="Escribe un comando (help) y pulsa Enter" autocomplete="off"></section></main>
+<script>
+(()=>{
+const IDS=['web','dns','db','mail','files','backup'],DATOS=['db','mail','files'],TURNOS=32;
+let S,rnd,ultimo='';
+const azar=a=>a[Math.floor(rnd()*a.length)];
+const ip=()=>`${azar([45,91,185,203])}.${Math.floor(rnd()*250)}.${Math.floor(rnd()*250)}.${1+Math.floor(rnd()*250)}`;
+const TIPOS={
+ ddos:{en:['web','dns'],fix:'ratelimit',log:a=>`ALERTA ${a.n} conexiones SYN/s desde miles de IPs; cola saturada`},
+ fuerza:{en:['mail','files'],fix:'block',log:a=>`auth: ${a.n} fallos de login para "root" desde ${a.ip}`},
+ dnspoison:{en:['dns'],fix:'flushdns',log:a=>`resolver: banco.interno ahora apunta a ${a.ip} (respuesta no firmada, TTL anómalo)`},
+ sqli:{en:['db'],fix:'patch',log:a=>`query desde ${a.ip}: SELECT * FROM clientes WHERE id='' OR 1=1--`},
+ virus:{en:['web','mail','files'],fix:'quarantine',log:()=>`proceso desconocido "svch0st" consume CPU y copia su binario`},
+ ransom:{en:['files','db','backup'],fix:'quarantine',log:()=>`cientos de archivos renombrados a .locked; entropía muy alta`},
+ phishing:{en:['mail'],fix:'reset',log:a=>`usuario ${a.user}: clic en enlace externo; sesión simultánea desde ${a.ip}`}
+};
+const RUIDO=['cron: rotación de logs OK','health-check 200 OK','certificado válido 81 días','sesión de admin 10.0.0.2 cerrada'];
+const SENUELOS=['backup programado: 10.0.0.5 lee miles de archivos (tarea autorizada)','pico de tráfico: 66.249.66.1, bot de buscador verificado, respeta robots.txt','admin 10.0.0.2: 2 fallos de login y luego acceso correcto'];
+
+function nuevo(seed){
+ seed=Number(seed??document.getElementById('seed').value)||1;
+ let t=seed;rnd=()=>{t=t+0x6D2B79F5|0;let x=Math.imul(t^t>>>15,1|t);x^=x+Math.imul(x^x>>>7,61|x);return((x^x>>>14)>>>0)/4294967296};
+ const plan=[];
+ for(let n=1;n<TURNOS-1;n+=1+Math.floor(rnd()*(n<10?3:2))){
+  const tipo=azar(Object.keys(TIPOS));
+  plan.push({turno:n,tipo,srv:azar(TIPOS[tipo].en),ip:ip(),n:900+Math.floor(rnd()*9000),user:azar(['ana','luis','marta','jorge']),edad:0});
+ }
+ S={turno:1,ap:3,fin:false,plan,activos:[],errores:0,up:0,frenados:0,copia:{db:100,mail:100,files:100},srv:{}};
+ IDS.forEach(i=>S.srv[i]={salud:100,datos:100,aislado:false,logs:[azar(RUIDO)]});
+ document.getElementById('term').textContent='';
+ llegadas();pintar();
+ return decir('Son las 22:00. Tú cuidas el centro de datos hasta las 06:00. Escribe "help".\n'+estado());
+}
+const hora=()=>{const m=22*60+(S.turno-1)*15;return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function log(s,txt){const l=S.srv[s].logs;l.push(`[${hora()}] ${txt}`);if(l.length>7)l.shift()}
+function llegadas(){
+ IDS.forEach(i=>log(i,azar(RUIDO)));
+ if(rnd.call&&S.turno%4==2)log(IDS[S.turno%6],SENUELOS[S.turno%3]);
+ S.plan.filter(a=>a.turno==S.turno).forEach(a=>{
+  if(S.activos.some(b=>b.tipo==a.tipo&&b.srv==a.srv))return;
+  S.activos.push({...a});log(a.srv,TIPOS[a.tipo].log(a));
+ });
+}
+function estado(){
+ const alertas=IDS.filter(i=>S.activos.some(a=>a.srv==i&&a.edad>0)||S.srv[i].salud<70);
+ return `TURNO ${S.turno}/${TURNOS}  HORA ${hora()}  ACCIONES ${S.ap}/3\n`+IDS.map(i=>{const s=S.srv[i];return `${i.padEnd(7)} salud ${s.salud}%${DATOS.includes(i)?'  datos '+s.datos+'%':''}${s.aislado?'  [AISLADO]':''}`}).join('\n')+`\nMonitor: ${alertas.length?'anomalías en '+alertas.join(', '):'sin anomalías confirmadas'}`;
+}
+function avanzar(){
+ S.activos.forEach(a=>{
+  const s=S.srv[a.srv];a.edad++;
+  if(s.aislado||a.edad<2)return;
+  if(['ddos','dnspoison','virus'].includes(a.tipo))s.salud=Math.max(0,s.salud-12);
+  else s.salud=Math.max(0,s.salud-5);
+  if(DATOS.includes(a.srv)&&a.tipo!='ddos')s.datos=Math.max(0,s.datos-(a.tipo=='ransom'?15:a.tipo=='virus'?4:8));
+  if(a.tipo=='dnspoison')S.srv.mail.datos=Math.max(0,S.srv.mail.datos-4);
+  log(a.srv,TIPOS[a.tipo].log(a));
+ });
+ S.up+=IDS.filter(i=>!S.srv[i].aislado&&S.srv[i].salud>30).length/6;
+ IDS.forEach(i=>{if(!S.activos.some(a=>a.srv==i))S.srv[i].salud=Math.min(100,S.srv[i].salud+4)});
+ const perdido=DATOS.reduce((n,i)=>n+S.srv[i].datos,0)/3<30;
+ if(perdido||S.turno>=TURNOS){S.fin=true;return informe(perdido)}
+ S.turno++;S.ap=3;llegadas();
+ return '--- Pasa el tiempo ---\n'+estado();
+}
+function informe(perdido){
+ const datos=DATOS.reduce((n,i)=>n+S.srv[i].datos,0)/3,up=S.up/S.turno*100,prec=Math.max(0,100-S.errores*10);
+ const nota=Math.round((datos*.6+up*.25+prec*.15)*(perdido?S.turno/TURNOS:1));
+ return `${perdido?'DERROTA: perdiste los datos.':'Amanece. Sobreviviste la noche.'}\nDatos salvados ${Math.round(datos)}%\nDisponibilidad ${Math.round(up)}%\nAtaques frenados ${S.frenados}\nAcciones erróneas ${S.errores}\nPUNTUACIÓN ${nota}/100 (semilla ${document.getElementById('seed').value})`;
+}
+const AYUDA=`Comandos (coste en acciones):
+status (0)          estado general
+logs <srv> (1)      leer registros
+wait (0)            terminar el turno
+block <ip> (1)      bloquear una IP
+ratelimit <srv> (1) limitar tráfico
+flushdns (1)        limpiar y firmar caché DNS
+patch <srv> (1)     cerrar vulnerabilidad
+reset <usuario> (1) cambiar contraseña y cerrar sesiones
+quarantine <srv> (1) eliminar malware
+isolate <srv> (1)   desconectar (frena daño, baja disponibilidad)
+reconnect <srv> (1) volver a conectar
+backup (2)          copiar los datos actuales
+restore <srv> (2)   recuperar datos desde la copia
+Servidores: ${IDS.join(', ')}`;
+
+function ejecutar(linea){
+ const [c,x='']=String(linea).trim().toLowerCase().split(/\s+/);
+ if(c=='help')return AYUDA;
+ if(c=='status')return estado();
+ if(S.fin)return 'La partida terminó. Pulsa "Nueva partida".';
+ if(c=='wait')return avanzar();
+ const coste={logs:1,block:1,ratelimit:1,flushdns:1,patch:1,reset:1,quarantine:1,isolate:1,reconnect:1,backup:2,restore:2}[c];
+ if(!coste)return 'Comando desconocido. Usa help.';
+ if(['logs','ratelimit','patch','quarantine','isolate','reconnect','restore'].includes(c)&&!IDS.includes(x))return 'Servidor no válido: '+IDS.join(', ');
+ if(['block','reset'].includes(c)&&!x)return 'Falta el dato (IP o usuario).';
+ if(c=='restore'&&!DATOS.includes(x))return 'Solo se restauran db, mail y files.';
+ if(coste>S.ap)return 'No te quedan acciones suficientes. Usa wait.';
+ S.ap-=coste;
+ let r;
+ if(c=='logs')r=S.srv[x].logs.join('\n');
+ else if(c=='isolate'){S.srv[x].aislado=true;r=x+' aislado.'}
+ else if(c=='reconnect'){S.srv[x].aislado=false;r=x+' conectado.'}
+ else if(c=='backup'){
+  if(S.activos.some(a=>a.srv=='backup'))r='Fallo: el servidor de copias está comprometido.';
+  else{DATOS.forEach(i=>S.copia[i]=S.srv[i].datos);r='Copia guardada: '+JSON.stringify(S.copia)}
+ }else if(c=='restore'){
+  if(S.activos.some(a=>a.srv==x||a.srv=='backup'))r='Fallo: limpia primero el servidor y las copias.';
+  else{S.srv[x].datos=Math.max(S.srv[x].datos,S.copia[x]);r=`${x} restaurado al ${S.srv[x].datos}%`}
+ }else{
+  const i=S.activos.findIndex(a=>TIPOS[a.tipo].fix==c&&(c=='flushdns'||(c=='block'?a.ip==x:c=='reset'?a.user==x:a.srv==x)));
+  if(i<0){S.errores++;r='Ejecutado, pero no detuvo ningún ataque. Posible daño a usuarios legítimos.'}
+  else{S.activos.splice(i,1);S.frenados++;r='Amenaza neutralizada.'}
+ }
+ return r+`\n(acciones restantes: ${S.ap})`;
+}
+function decir(t){ultimo=t;const e=document.getElementById('term');e.textContent+=t+'\n\n';e.scrollTop=e.scrollHeight;return t}
+function pintar(){
+ document.getElementById('hud').textContent=`Hora ${hora()}, turno ${S.turno} de ${TURNOS}, acciones ${S.ap}`;
+ document.getElementById('rack').innerHTML=IDS.map(i=>{const s=S.srv[i];return `<div class="srv ${s.aislado?'off':s.salud<70?'mal':''}"><b>${i}</b> salud ${s.salud}%<div class="bar"><i style="width:${s.salud}%"></i></div>${DATOS.includes(i)?'datos '+s.datos+'%':''}</div>`}).join('');
+}
+function copiar(t){navigator.clipboard?.writeText(t).catch(()=>decir(t))||decir(t)}
+window.game={
+ start:nuevo,
+ exec(l){decir('> '+l);const r=ejecutar(l);pintar();return decir(r)},
+ state:()=>({turno:S.turno,hora:hora(),acciones:S.ap,terminado:S.fin,servidores:Object.fromEntries(IDS.map(i=>{const{logs,...v}=S.srv[i];return[i,v]}))}),
+ instrucciones:()=>`Eres la IA guardiana de un centro de datos. Objetivo: llegar a las 06:00 salvando la mayor cantidad de datos. Investiga los logs antes de actuar: hay falsas alarmas y cada acción errónea resta puntos. Responde con un solo comando por mensaje. Si controlas el navegador, usa window.game.exec("comando").\n\n${AYUDA}`
+};
+document.getElementById('cmd').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.value.trim()){game.exec(e.target.value);e.target.value=''}});
+const b=document.querySelectorAll('header button');
+[()=>nuevo(),()=>copiar(game.instrucciones()+'\n\n'+game.exec('status')),()=>copiar(ultimo)].forEach((f,i)=>{b[i].removeAttribute('onclick');b[i].onclick=f});
+nuevo();
+})();
+</script></body></html>
